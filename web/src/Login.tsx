@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export type User = { username: string; role: string }
+export type User = { username: string; role: string; permissions: string[] }
 
 const fieldClass = 'mt-1 block w-full py-2.5 focus:border-primary'
 

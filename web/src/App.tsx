@@ -1,3 +1,6 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router'
+import Layout from './Layout'
+import Users from './pages/Users'
 import { useCallback, useEffect, useState } from 'react'
 import Login, { type User } from './Login'
 
@@ -35,12 +38,15 @@ function App() {
   if (!user) return <Login onLogin={loadUser} />
 
   return (
-    <main className="p-6">
-      <p className="mb-4">
-        Masuk sebagai <strong>{user.username}</strong> ({user.role})
-      </p>
-      <button onClick={logout}>Keluar</button>
-    </main>
+    <BrowserRouter>
+      <Layout user={user} onLogout={logout}>
+        <Routes>
+          <Route path="/" element={<h1 className="text-2xl font-bold">Halo, {user.username}</h1>} />
+          {user.permissions.includes('users.manage') && <Route path="/pengguna" element={<Users />} />}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </Layout>
+    </BrowserRouter>
   )
 }
 
