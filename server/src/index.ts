@@ -1,9 +1,22 @@
 import Fastify from 'fastify'
+import { pool } from './db.ts'
 
 const app = Fastify({ logger: true })
 
 app.get('/api/health', async () => {
   return { status: 'ok', service: 'warungos-api' }
+})
+
+app.get('/api/health/db', async (request, reply) => {
+  try {
+    const result = await pool.query(
+      'select current_database() as database, current_user as "user"',
+    )
+    return { status: 'ok', ...result.rows[0] }
+  } catch (error) {
+    request.log.error(error)
+    return reply.code(503).send({ status: 'error' })
+  }
 })
 
 try {
