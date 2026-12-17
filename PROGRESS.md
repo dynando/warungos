@@ -5,17 +5,17 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | 3.1a Categories table and API |
-| Last completed | 2.5 Design system and app layout (Phase 2 complete) |
-| Status | In progress |
-| Next task | 3.1b Categories page |
+| Current task | 3.2a Product, unit, and barcode tables |
+| Last completed | 3.1 Categories (add, rename, archive) |
+| Status | Not started |
+| Next task | 3.2b Products API |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, styled app layout, user list. No store features yet.
+Accounts, permissions, audit log, app layout, user list, categories.
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -34,6 +34,9 @@ Accounts, permissions, audit log, styled app layout, user list. No store feature
 - After 5 wrong passwords the username is locked for 5 minutes; other users can still log in.
 - Audit log records failed login, login, logout; deleting audit rows is refused.
 - Styled login page and role-based menu; the Users page is owner only.
+- Categories API saves a category and refuses a duplicate name in any letter case.
+- Categories page lists and adds categories; the add form is hidden from cashiers.
+- Rename, duplicate refusal, archive and restore work for categories.
 
 ## Known errors
 None.

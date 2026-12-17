@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-17: Categories
+- Added categories: table, API, page, rename and archive.
+
 ## 2026-12-17: Phase 2 complete
 - Added Tailwind, WarungOS colors and bundled font, styled login, role-based menu, user list.
 
