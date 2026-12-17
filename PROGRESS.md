@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 2: Local foundation |
-| Current task | 2.4 Audit log (with a limit on failed logins) |
-| Last completed | 2.3 Roles and permissions |
+| Current task | 2.5 Design system and app layout |
+| Last completed | 2.4 Audit log and login limit |
 | Status | Not started |
-| Next task | 2.5 Design system and app layout |
+| Next task | Phase 3: categories, products, barcodes |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -31,9 +31,11 @@ Owner and cashier accounts, login and logout, server-side permissions. No store 
 - Web login: wrong password message, login, stays logged in after reload, logout.
 - `npm run seed` gives owner 6 permissions and cashier 2.
 - `GET /api/users` is refused for a cashier and lists accounts for the owner.
+- After 5 wrong passwords the username is locked for 5 minutes; other users can still log in.
+- Audit log records failed login, login, logout; deleting audit rows is refused.
 
 ## Known errors
-None. Not yet built: a limit on repeated failed logins (add with the audit log).
+None.
 
 ## Open questions
 - Is the store laptop running Windows? (assumed yes)

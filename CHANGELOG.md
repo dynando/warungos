@@ -1,5 +1,9 @@
 # WarungOS: Changelog
 
+## 2026-12-17: Login, permissions, audit
+- Added first migrations, owner and cashier accounts, sessions, login page.
+- Added server-side permissions, a failed-login limit, and an append-only audit log.
+
 ## 2026-12-17: Phase 1 complete
 - Added Git repository, React web app (`web/`), Fastify API (`server/`).
 - Connected the API to local PostgreSQL 18 and the web app to the API.

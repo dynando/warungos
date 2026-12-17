@@ -20,7 +20,7 @@ Legend: [x] done, [ ] not started
 - [x] Database migrations, first tables
 - [x] Login, password hashing, sessions
 - [x] Roles and permissions
-- [ ] Audit log
+- [x] Audit log
 - [ ] Design system and app layout
 
 ## Phase 3: Products and inventory
