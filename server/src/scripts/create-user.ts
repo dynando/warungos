@@ -33,17 +33,18 @@ try {
   if (password.length < 8) throw new Error('Password is too short')
   if (password !== repeated) throw new Error('Passwords do not match')
 
-  await db.insert(roles).values([{ name: 'owner' }, { name: 'cashier' }]).onConflictDoNothing()
-  const [ownerRole] = await db.select().from(roles).where(eq(roles.name, 'owner'))
+    const roleName = process.argv[2] === 'cashier' ? 'cashier' : 'owner'
+  const [role] = await db.select().from(roles).where(eq(roles.name, roleName))
+  if (!role) throw new Error('Run "npm run seed" first')
 
   const created = await db
     .insert(users)
-    .values({ username, passwordHash: await hashPassword(password), roleId: ownerRole.id })
+    .values({ username, passwordHash: await hashPassword(password), roleId: role.id })
     .onConflictDoNothing()
     .returning()
 
   if (created.length === 0) throw new Error('Username already exists')
-  console.log(`Owner account created: ${username}`)
+  console.log(`Account created: ${username} (${roleName})`)
 } catch (error) {
   console.error(error instanceof Error ? error.message : error)
   process.exitCode = 1

@@ -5,17 +5,17 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 2: Local foundation |
-| Current task | 2.2c Login page |
-| Last completed | 2.2b Login API and sessions |
-| Status | In progress |
-| Next task | Roles and permissions |
+| Current task | 2.4 Audit log (with a limit on failed logins) |
+| Last completed | 2.3 Roles and permissions |
+| Status | Not started |
+| Next task | 2.5 Design system and app layout |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Owner account and login API. No store features yet.
+Owner and cashier accounts, login and logout, server-side permissions. No store features yet.
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -28,9 +28,12 @@ Owner account and login API. No store features yet.
 - First migration applied; `roles` and `users` exist.
 - `create-owner` creates the account and rejects a duplicate username.
 - Login, `me`, and logout work; `me` returns 401 after logout.
+- Web login: wrong password message, login, stays logged in after reload, logout.
+- `npm run seed` gives owner 6 permissions and cashier 2.
+- `GET /api/users` is refused for a cashier and lists accounts for the owner.
 
 ## Known errors
-None.
+None. Not yet built: a limit on repeated failed logins (add with the audit log).
 
 ## Open questions
 - Is the store laptop running Windows? (assumed yes)

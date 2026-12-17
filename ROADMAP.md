@@ -17,9 +17,9 @@ Legend: [x] done, [ ] not started
 - [x] 1.7 Connect the web app to the API
 
 ## Phase 2: Local foundation
-- [ ] Database migrations, first tables
-- [ ] Login, password hashing, sessions
-- [ ] Roles and permissions
+- [x] Database migrations, first tables
+- [x] Login, password hashing, sessions
+- [x] Roles and permissions
 - [ ] Audit log
 - [ ] Design system and app layout
 

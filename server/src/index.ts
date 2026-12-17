@@ -1,11 +1,14 @@
 import cookie from '@fastify/cookie'
-import { authRoutes } from './auth.ts'
 import Fastify from 'fastify'
+import { authRoutes } from './auth.ts'
 import { pool } from './db.ts'
+import { userRoutes } from './users.ts'
 
 const app = Fastify({ logger: true })
+
 await app.register(cookie)
 await app.register(authRoutes)
+await app.register(userRoutes)
 
 app.get('/api/health', async () => {
   return { status: 'ok', service: 'warungos-api' }

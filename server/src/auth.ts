@@ -1,9 +1,10 @@
 import { and, eq, gt } from 'drizzle-orm'
-import type { FastifyInstance } from 'fastify'
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
+import type { Permission } from './permissions.ts'
 import { createHash, randomBytes } from 'node:crypto'
 import { db } from './db.ts'
 import { hashPassword, verifyPassword } from './password.ts'
-import { roles, sessions, users } from './schema.ts'
+import { permissions, rolePermissions, roles, sessions, users } from './schema.ts'
 
 const COOKIE = 'warungos_session'
 const SESSION_SECONDS = 12 * 60 * 60
@@ -55,23 +56,8 @@ export async function authRoutes(app: FastifyInstance) {
   )
 
   app.get('/api/auth/me', async (request, reply) => {
-    const token = request.cookies[COOKIE]
-    if (token) {
-      const [user] = await db
-        .select({ username: users.username, role: roles.name })
-        .from(sessions)
-        .innerJoin(users, eq(sessions.userId, users.id))
-        .innerJoin(roles, eq(users.roleId, roles.id))
-        .where(
-          and(
-            eq(sessions.tokenHash, hashToken(token)),
-            gt(sessions.expiresAt, new Date()),
-            eq(users.isActive, true),
-          ),
-        )
-      if (user) return user
-    }
-    return reply.code(401).send({ message: 'Belum login' })
+    const user = await findUser(request)
+    return user ?? reply.code(401).send({ message: 'Belum login' })
   })
 
   app.post('/api/auth/logout', async (request, reply) => {
@@ -83,3 +69,41 @@ export async function authRoutes(app: FastifyInstance) {
     return { status: 'ok' }
   })
 }
+
+// Returns the logged-in user with their permissions, or null
+async function findUser(request: FastifyRequest) {
+    const token = request.cookies[COOKIE]
+    if (!token) return null
+  
+    const [user] = await db
+      .select({ username: users.username, role: roles.name, roleId: roles.id })
+      .from(sessions)
+      .innerJoin(users, eq(sessions.userId, users.id))
+      .innerJoin(roles, eq(users.roleId, roles.id))
+      .where(
+        and(
+          eq(sessions.tokenHash, hashToken(token)),
+          gt(sessions.expiresAt, new Date()),
+          eq(users.isActive, true),
+        ),
+      )
+    if (!user) return null
+  
+    const granted = await db
+      .select({ code: permissions.code })
+      .from(rolePermissions)
+      .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
+      .where(eq(rolePermissions.roleId, user.roleId))
+  
+    return { username: user.username, role: user.role, permissions: granted.map((p) => p.code) }
+  }
+  
+  export function requirePermission(code: Permission) {
+    return async (request: FastifyRequest, reply: FastifyReply) => {
+      const user = await findUser(request)
+      if (!user) return reply.code(401).send({ message: 'Belum login' })
+      if (!user.permissions.includes(code)) {
+        return reply.code(403).send({ message: 'Tidak punya izin' })
+      }
+    }
+  }
