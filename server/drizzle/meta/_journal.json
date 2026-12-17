@@ -8,6 +8,13 @@
       "when": 1797493613768,
       "tag": "0000_wet_stick",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797495465394,
+      "tag": "0001_fearless_gravity",
+      "breakpoints": true
     }
   ]
 }

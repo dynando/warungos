@@ -1,0 +1,85 @@
+import { and, eq, gt } from 'drizzle-orm'
+import type { FastifyInstance } from 'fastify'
+import { createHash, randomBytes } from 'node:crypto'
+import { db } from './db.ts'
+import { hashPassword, verifyPassword } from './password.ts'
+import { roles, sessions, users } from './schema.ts'
+
+const COOKIE = 'warungos_session'
+const SESSION_SECONDS = 12 * 60 * 60
+
+const hashToken = (token: string) => createHash('sha256').update(token).digest('hex')
+
+// Used when the username does not exist, so both failures take equally long
+const dummyHash = await hashPassword('dummy-password')
+
+const loginSchema = {
+  body: {
+    type: 'object',
+    required: ['username', 'password'],
+    properties: {
+      username: { type: 'string', maxLength: 50 },
+      password: { type: 'string', maxLength: 200 },
+    },
+  },
+}
+
+export async function authRoutes(app: FastifyInstance) {
+  app.post<{ Body: { username: string; password: string } }>(
+    '/api/auth/login',
+    { schema: loginSchema },
+    async (request, reply) => {
+      const username = request.body.username.trim().toLowerCase()
+      const [user] = await db.select().from(users).where(eq(users.username, username))
+      const valid = await verifyPassword(request.body.password, user?.passwordHash ?? dummyHash)
+
+      if (!user || !user.isActive || !valid) {
+        return reply.code(401).send({ message: 'Username atau password salah' })
+      }
+
+      const token = randomBytes(32).toString('base64url')
+      await db.insert(sessions).values({
+        userId: user.id,
+        tokenHash: hashToken(token),
+        expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000),
+      })
+
+      reply.setCookie(COOKIE, token, {
+        path: '/',
+        httpOnly: true, // JavaScript in the browser cannot read it
+        sameSite: 'strict',
+        maxAge: SESSION_SECONDS,
+      })
+      return { username: user.username }
+    },
+  )
+
+  app.get('/api/auth/me', async (request, reply) => {
+    const token = request.cookies[COOKIE]
+    if (token) {
+      const [user] = await db
+        .select({ username: users.username, role: roles.name })
+        .from(sessions)
+        .innerJoin(users, eq(sessions.userId, users.id))
+        .innerJoin(roles, eq(users.roleId, roles.id))
+        .where(
+          and(
+            eq(sessions.tokenHash, hashToken(token)),
+            gt(sessions.expiresAt, new Date()),
+            eq(users.isActive, true),
+          ),
+        )
+      if (user) return user
+    }
+    return reply.code(401).send({ message: 'Belum login' })
+  })
+
+  app.post('/api/auth/logout', async (request, reply) => {
+    const token = request.cookies[COOKIE]
+    if (token) {
+      await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)))
+    }
+    reply.clearCookie(COOKIE, { path: '/' })
+    return { status: 'ok' }
+  })
+}
