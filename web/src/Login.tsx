@@ -19,6 +19,7 @@ function Login({ onLogin }: { onLogin: () => Promise<void> }) {
       })
       if (response.ok) await onLogin()
       else if (response.status === 401) setError('Username atau password salah')
+      else if (response.status === 429) setError('Terlalu banyak percobaan. Tunggu 5 menit.')
       else setError('Server bermasalah, coba lagi')
     } catch {
       setError('Server tidak dapat dihubungi')

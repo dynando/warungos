@@ -5,6 +5,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { db } from './db.ts'
 import { hashPassword, verifyPassword } from './password.ts'
 import { permissions, rolePermissions, roles, sessions, users } from './schema.ts'
+import { clearAttempts, registerAttempt } from './loginLimit.ts'
 
 const COOKIE = 'warungos_session'
 const SESSION_SECONDS = 12 * 60 * 60
@@ -31,13 +32,18 @@ export async function authRoutes(app: FastifyInstance) {
     { schema: loginSchema },
     async (request, reply) => {
       const username = request.body.username.trim().toLowerCase()
+      if (!registerAttempt(username)) {
+        return reply.code(429).send({ message: 'Terlalu banyak percobaan' })
+      }
       const [user] = await db.select().from(users).where(eq(users.username, username))
       const valid = await verifyPassword(request.body.password, user?.passwordHash ?? dummyHash)
+
 
       if (!user || !user.isActive || !valid) {
         return reply.code(401).send({ message: 'Username atau password salah' })
       }
 
+      clearAttempts(username)
       const token = randomBytes(32).toString('base64url')
       await db.insert(sessions).values({
         userId: user.id,
