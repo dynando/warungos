@@ -30,20 +30,16 @@ function App() {
     }
   }
 
+  if (status === 'loading') return <p className="p-6">Memuat...</p>
+  if (status === 'offline') return <p className="text-danger p-6">Server tidak dapat dihubungi</p>
+  if (!user) return <Login onLogin={loadUser} />
+
   return (
-    <main>
-      <h1>WarungOS</h1>
-      {status === 'loading' && <p>Memuat...</p>}
-      {status === 'offline' && <p>Server tidak dapat dihubungi</p>}
-      {status === 'ready' && !user && <Login onLogin={loadUser} />}
-      {status === 'ready' && user && (
-        <>
-          <p>
-            Masuk sebagai <strong>{user.username}</strong> ({user.role})
-          </p>
-          <button onClick={logout}>Keluar</button>
-        </>
-      )}
+    <main className="p-6">
+      <p className="mb-4">
+        Masuk sebagai <strong>{user.username}</strong> ({user.role})
+      </p>
+      <button onClick={logout}>Keluar</button>
     </main>
   )
 }
