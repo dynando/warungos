@@ -9,7 +9,8 @@
     "typecheck": "tsc",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
-    "create-owner": "node --env-file=.env src/scripts/create-owner.ts"
+    "create-owner": "node --env-file=.env src/scripts/create-owner.ts",
+    "seed": "node --env-file=.env src/scripts/seed.ts"
   },
   "keywords": [],
   "author": "",

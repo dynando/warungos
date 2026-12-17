@@ -15,6 +15,13 @@
       "when": 1797495465394,
       "tag": "0001_fearless_gravity",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797500692223,
+      "tag": "0002_foamy_scarecrow",
+      "breakpoints": true
     }
   ]
 }
