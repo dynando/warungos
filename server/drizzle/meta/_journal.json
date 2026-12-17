@@ -36,6 +36,13 @@
       "when": 1797518071119,
       "tag": "0004_audit_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797520747115,
+      "tag": "0005_nappy_dakota_north",
+      "breakpoints": true
     }
   ]
 }

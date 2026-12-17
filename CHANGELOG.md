@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-17: Phase 2 complete
+- Added Tailwind, WarungOS colors and bundled font, styled login, role-based menu, user list.
+
 ## 2026-12-17: Login, permissions, audit
 - Added first migrations, owner and cashier accounts, sessions, login page.
 - Added server-side permissions, a failed-login limit, and an append-only audit log.

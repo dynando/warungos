@@ -8,6 +8,12 @@ import { permissions, rolePermissions, roles, sessions, users } from './schema.t
 import { clearAttempts, registerAttempt } from './loginLimit.ts'
 import { writeAudit } from './audit.ts'
 
+declare module 'fastify' {
+  interface FastifyRequest {
+    userId: string
+  }
+}
+
 const COOKIE = 'warungos_session'
 const SESSION_SECONDS = 12 * 60 * 60
 
@@ -91,7 +97,7 @@ async function findUser(request: FastifyRequest) {
     if (!token) return null
   
     const [user] = await db
-      .select({ username: users.username, role: roles.name, roleId: roles.id })
+      .select({ username: users.username, role: roles.name, roleId: roles.id, id: users.id })
       .from(sessions)
       .innerJoin(users, eq(sessions.userId, users.id))
       .innerJoin(roles, eq(users.roleId, roles.id))
@@ -110,7 +116,7 @@ async function findUser(request: FastifyRequest) {
       .innerJoin(permissions, eq(rolePermissions.permissionId, permissions.id))
       .where(eq(rolePermissions.roleId, user.roleId))
   
-    return { username: user.username, role: user.role, permissions: granted.map((p) => p.code) }
+    return { username: user.username, role: user.role, permissions: granted.map((p) => p.code), id: user.id }
   }
   
   export function requirePermission(code: Permission) {
@@ -120,5 +126,6 @@ async function findUser(request: FastifyRequest) {
       if (!user.permissions.includes(code)) {
         return reply.code(403).send({ message: 'Tidak punya izin' })
       }
+      request.userId = user.id
     }
   }

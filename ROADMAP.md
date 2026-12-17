@@ -21,7 +21,7 @@ Legend: [x] done, [ ] not started
 - [x] Login, password hashing, sessions
 - [x] Roles and permissions
 - [x] Audit log
-- [ ] Design system and app layout
+- [x] Design system and app layout
 
 ## Phase 3: Products and inventory
 - [ ] Categories, products, barcodes

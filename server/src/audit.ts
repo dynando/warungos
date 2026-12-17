@@ -1,6 +1,10 @@
 import { db } from './db.ts'
 import { auditLogs } from './schema.ts'
 
-export async function writeAudit(entry: typeof auditLogs.$inferInsert) {
-  await db.insert(auditLogs).values(entry)
+// Pass a transaction so the change and its audit row are saved together
+export async function writeAudit(
+  entry: typeof auditLogs.$inferInsert,
+  executor: Pick<typeof db, 'insert'> = db,
+) {
+  await executor.insert(auditLogs).values(entry)
 }

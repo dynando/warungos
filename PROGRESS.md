@@ -4,18 +4,18 @@
 
 | Item | Status |
 |---|---|
-| Current phase | Phase 2: Local foundation |
-| Current task | 2.5 Design system and app layout |
-| Last completed | 2.4 Audit log and login limit |
-| Status | Not started |
-| Next task | Phase 3: categories, products, barcodes |
+| Current phase | Phase 3: Products and inventory |
+| Current task | 3.1a Categories table and API |
+| Last completed | 2.5 Design system and app layout (Phase 2 complete) |
+| Status | In progress |
+| Next task | 3.1b Categories page |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Owner and cashier accounts, login and logout, server-side permissions. No store features yet.
+Accounts, permissions, audit log, styled app layout, user list. No store features yet.
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -33,6 +33,7 @@ Owner and cashier accounts, login and logout, server-side permissions. No store 
 - `GET /api/users` is refused for a cashier and lists accounts for the owner.
 - After 5 wrong passwords the username is locked for 5 minutes; other users can still log in.
 - Audit log records failed login, login, logout; deleting audit rows is refused.
+- Styled login page and role-based menu; the Users page is owner only.
 
 ## Known errors
 None.
