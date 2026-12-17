@@ -9,12 +9,12 @@ Legend: [x] done, [ ] not started
 
 ## Phase 1: Development environment
 - [x] 1.1 Check Node.js and npm
-- [ ] 1.2 Check Git, create the GitHub repository
-- [ ] 1.3 Install PostgreSQL
-- [ ] 1.4 Create the React + Vite + TypeScript app
-- [ ] 1.5 Create the Fastify API
-- [ ] 1.6 Connect the API to PostgreSQL
-- [ ] 1.7 Connect the web app to the API
+- [x] 1.2 Check Git, create the GitHub repository
+- [x] 1.3 Install PostgreSQL
+- [x] 1.4 Create the React + Vite + TypeScript app
+- [x] 1.5 Create the Fastify API
+- [x] 1.6 Connect the API to PostgreSQL
+- [x] 1.7 Connect the web app to the API
 
 ## Phase 2: Local foundation
 - [ ] Database migrations, first tables

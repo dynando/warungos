@@ -1,5 +1,9 @@
 # WarungOS: Changelog
 
+## 2026-12-17: Phase 1 complete
+- Added Git repository, React web app (`web/`), Fastify API (`server/`).
+- Connected the API to local PostgreSQL 18 and the web app to the API.
+
 ## 2026-12-17: Scope revision
 - Changed to an offline-first internal system with a read-only owner dashboard.
 - Removed the public website, e-commerce, online orders, customer accounts, online store settings, and stock reservations.
