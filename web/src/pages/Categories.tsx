@@ -45,6 +45,25 @@ function Categories({ canManage }: { canManage: boolean }) {
     }
   }
 
+  async function update(id: string, changes: { name?: string; isActive?: boolean }) {
+    setError('')
+    try {
+      const response = await fetch(`/api/categories/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(changes),
+      })
+      if (!response.ok) {
+        const data: { message?: string } = await response.json()
+        setError(data.message ?? 'Gagal menyimpan')
+        return
+      }
+      await load()
+    } catch {
+      setError('Server tidak dapat dihubungi')
+    }
+  }
+
   return (
     <div className="max-w-xl">
       <h1 className="mb-4 text-2xl font-bold">Kategori</h1>
@@ -82,9 +101,30 @@ function Categories({ canManage }: { canManage: boolean }) {
       {categories && categories.length > 0 && (
         <ul className="border-line bg-surface divide-line divide-y rounded-xl border">
           {categories.map((category) => (
-            <li key={category.id} className="px-4 py-3">
+            <li key={category.id} className="flex items-center gap-2 px-4 py-2">
+            <span className={`flex-1 ${category.isActive ? '' : 'text-muted line-through'}`}>
               {category.name}
-            </li>
+            </span>
+            {canManage && (
+              <>
+                <button
+                  className="text-sm"
+                  onClick={() => {
+                    const newName = window.prompt('Nama kategori', category.name)?.trim()
+                    if (newName) update(category.id, { name: newName })
+                  }}
+                >
+                  Ubah
+                </button>
+                <button
+                  className="text-sm"
+                  onClick={() => update(category.id, { isActive: !category.isActive })}
+                >
+                  {category.isActive ? 'Arsipkan' : 'Aktifkan'}
+                </button>
+              </>
+            )}
+          </li>
           ))}
         </ul>
       )}
