@@ -1,0 +1,81 @@
+# WarungOS: Roadmap
+
+Legend: [x] done, [ ] not started
+
+## Phase 0: Requirements and architecture
+- [x] Validate revised scope
+- [x] Approve architecture and roadmap
+- [x] Review project documents
+
+## Phase 1: Development environment
+- [x] 1.1 Check Node.js and npm
+- [ ] 1.2 Check Git, create the GitHub repository
+- [ ] 1.3 Install PostgreSQL
+- [ ] 1.4 Create the React + Vite + TypeScript app
+- [ ] 1.5 Create the Fastify API
+- [ ] 1.6 Connect the API to PostgreSQL
+- [ ] 1.7 Connect the web app to the API
+
+## Phase 2: Local foundation
+- [ ] Database migrations, first tables
+- [ ] Login, password hashing, sessions
+- [ ] Roles and permissions
+- [ ] Audit log
+- [ ] Design system and app layout
+
+## Phase 3: Products and inventory
+- [ ] Categories, products, barcodes
+- [ ] Unit conversion
+- [ ] Stock movements and adjustments
+- [ ] Low-stock alerts and stock count
+
+## Phase 4: Purchasing and suppliers
+- [ ] Suppliers
+- [ ] Purchases and receiving
+- [ ] Moving weighted average cost
+- [ ] Supplier payables
+
+## Phase 5: POS
+- [ ] Cart, product search, barcode scanner
+- [ ] Checkout: cash and manual QRIS
+- [ ] Customers and basic kasbon (credit sale, repayment)
+- [ ] Cashier shifts
+- [ ] Receipts, history, reversals
+- [ ] Automatic local backup and restore test
+
+**Milestone: store trial** (check real scanner and printer)
+
+## Phase 6: Financial management
+- [ ] Receivables: due dates, partial payments, history
+- [ ] Payables: payments and history
+- [ ] Expenses and cash management
+- [ ] Sales returns
+
+## Phase 7: Reports
+- [ ] Daily, weekly, monthly, annual sales
+- [ ] Gross and net profit
+- [ ] Inventory valuation, cash flow
+- [ ] Purchasing and expense reports
+- [ ] PDF, CSV, Excel export
+
+## Phase 8: Cloud synchronization
+- [ ] Cloud tables and security rules
+- [ ] Outbox and sync worker
+- [ ] Retry, duplicate protection, full resync
+- [ ] Sync status page
+
+## Phase 9: Owner dashboard
+- [ ] Owner login
+- [ ] Mobile overview and reports
+- [ ] Alerts and data freshness
+
+## Phase 10: Multiple devices
+- [ ] Access over store Wi-Fi/LAN, with HTTPS
+- [ ] Device management
+- [ ] Simultaneous transaction tests
+
+## Phase 11: Testing, backup, deployment
+- [ ] Offline and interrupted-internet tests
+- [ ] Data integrity and security tests
+- [ ] Backup and recovery drill
+- [ ] Deployment and user documentation

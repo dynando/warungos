@@ -1,0 +1,12 @@
+# WarungOS: Changelog
+
+## 2026-12-17: Scope revision
+- Changed to an offline-first internal system with a read-only owner dashboard.
+- Removed the public website, e-commerce, online orders, customer accounts, online store settings, and stock reservations.
+- Moved the source of truth from Supabase to local PostgreSQL.
+- Removed browser offline tools (PWA, IndexedDB, service workers).
+- Added unit conversion, sync outbox, and earlier backups.
+- Created the seven project documents.
+
+## 2026-12-17: Initial planning
+- Analyzed the original specification. No code was written.
