@@ -22,6 +22,20 @@
       "when": 1797500692223,
       "tag": "0002_foamy_scarecrow",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797518043362,
+      "tag": "0003_ordinary_prodigy",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797518071119,
+      "tag": "0004_audit_append_only",
+      "breakpoints": true
     }
   ]
 }

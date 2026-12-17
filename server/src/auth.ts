@@ -6,6 +6,7 @@ import { db } from './db.ts'
 import { hashPassword, verifyPassword } from './password.ts'
 import { permissions, rolePermissions, roles, sessions, users } from './schema.ts'
 import { clearAttempts, registerAttempt } from './loginLimit.ts'
+import { writeAudit } from './audit.ts'
 
 const COOKIE = 'warungos_session'
 const SESSION_SECONDS = 12 * 60 * 60
@@ -40,6 +41,7 @@ export async function authRoutes(app: FastifyInstance) {
 
 
       if (!user || !user.isActive || !valid) {
+        await writeAudit({ action: 'login.failed', entity: 'user', entityId: user?.id, after: { username } })
         return reply.code(401).send({ message: 'Username atau password salah' })
       }
 
@@ -51,6 +53,7 @@ export async function authRoutes(app: FastifyInstance) {
         expiresAt: new Date(Date.now() + SESSION_SECONDS * 1000),
       })
 
+      await writeAudit({ userId: user.id, action: 'login.success', entity: 'user', entityId: user.id })
       reply.setCookie(COOKIE, token, {
         path: '/',
         httpOnly: true, // JavaScript in the browser cannot read it
@@ -69,7 +72,13 @@ export async function authRoutes(app: FastifyInstance) {
   app.post('/api/auth/logout', async (request, reply) => {
     const token = request.cookies[COOKIE]
     if (token) {
-      await db.delete(sessions).where(eq(sessions.tokenHash, hashToken(token)))
+      const [ended] = await db
+        .delete(sessions)
+        .where(eq(sessions.tokenHash, hashToken(token)))
+        .returning({ userId: sessions.userId })
+      if (ended) {
+        await writeAudit({ userId: ended.userId, action: 'logout', entity: 'user', entityId: ended.userId })
+      }
     }
     reply.clearCookie(COOKIE, { path: '/' })
     return { status: 'ok' }
