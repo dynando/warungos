@@ -23,6 +23,8 @@ All entries approved 2026-12-17 unless marked otherwise.
 | 17 | Prices live in `product_unit_prices` per unit and per price tier. Two tiers at the start: Eceran (default) and Grosir; "langganan" uses Grosir. Missing Grosir price falls back to Eceran; more tiers can be added later | Retail and wholesale prices without empty prices at the cashier |
 | 18 | Sack or carton size can be changed on each purchase line, and the factor used is saved on that line | Suppliers use different sizes (for example 50 kg or 25 kg) without changing the product |
 | 19 | Decimal quantities only for products flagged `allow_decimal_qty`; sales by amount (Rp5.000) store the exact amount paid | Weighed goods work, and totals are not off by rounding |
+| 20 | Stock changes only through `inventory_movements` (signed quantity in the base unit, cost snapshot, append-only by database trigger). `products.stock_qty` is updated in the same transaction with the product row locked | A full, tamper-resistant stock history and no lost updates |
+| 21 | Opening stock is entered with a cost and updates the average cost. Adjustments, damaged and expired goods use the current average cost. For now stock actions need the `products.manage` permission (owner); a separate permission can be split out later | Simple first version, correct costs |
 
 ## Pending
 - Owner dashboard hosting. Vercel's free plan is non-commercial only; Cloudflare Pages is a candidate whose business-use terms are not yet checked.

@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | 3.2h Add extra units to existing products (API) |
-| Last completed | 3.2g Barcode screen (web build passes; the browser checks of duplicate barcode, add, remove and cashier view are still to be confirmed by the user) |
+| Current task | 3.3a Inventory movements table (append-only) |
+| Last completed | 3.2 Products, units, prices, barcodes (add-unit screen builds; browser checks still to be confirmed by the user) |
 | Status | In progress |
-| Next task | 3.2i Add-unit screen |
+| Next task | 3.3b Opening stock and stock adjustment API |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -45,6 +45,7 @@ Accounts, permissions, audit log, app layout, user list, categories.
 - PATCH /api/products/:id edits name, SKU, category, minimum stock and archives; a duplicate SKU is refused. PUT /api/product-units/:id/prices changes prices; repeating the same price changes nothing; each change is in price_history (karung Eceran 875000 to 900000, Grosir empty to 880000).
 - Product edit, price change and archive work from the Products page (owner only; the cashier sees no buttons).
 - Barcode API: add works, a barcode used by another unit is refused, remove works, removing a missing barcode gives 404.
+- Add-unit API: karung for Beras and jeriken for Minyak saved; duplicate name in any letter case, factor 1, and a fractional factor on a whole-number product are refused.
 
 ## Known errors
 None.

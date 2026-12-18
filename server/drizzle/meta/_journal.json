@@ -50,6 +50,20 @@
       "when": 1797562721499,
       "tag": "0006_violet_tyrannus",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797570532874,
+      "tag": "0007_glorious_yellow_claw",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797570559780,
+      "tag": "0008_inventory_movements_append_only",
+      "breakpoints": true
     }
   ]
 }

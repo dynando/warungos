@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-18: Add units API
+- Added API to add units (for example karung or jeriken) to existing products.
+
 ## 2026-12-18: Barcode screen
 - Added the barcode screen (add by typing or scanning, remove) to the Products page.
 

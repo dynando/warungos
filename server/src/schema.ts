@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm'
 import {
   boolean,
   check,
+  index,
   jsonb,
   numeric,
   pgTable,
@@ -188,3 +189,31 @@ export const sessions = pgTable('sessions', {
     userId: uuid('user_id').notNull().references(() => users.id),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   })
+
+  export const inventoryMovements = pgTable(
+    'inventory_movements',
+    {
+      id: uuid('id').primaryKey().defaultRandom(),
+      productId: uuid('product_id').notNull().references(() => products.id),
+      type: text('type').notNull(),
+      // Signed, in the base unit: positive adds stock, negative removes it
+      qty: numeric('qty', { precision: 14, scale: 3 }).notNull(),
+      // Cost per base unit at the time of the movement
+      unitCost: numeric('unit_cost', { precision: 14, scale: 4 }).notNull(),
+      // Links to the purchase or sale that caused it (used in later phases)
+      refType: text('ref_type'),
+      refId: uuid('ref_id'),
+      note: text('note'),
+      userId: uuid('user_id').notNull().references(() => users.id),
+      createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    },
+    (table) => [
+      index('inventory_movements_product_created').on(table.productId, table.createdAt),
+      check('inventory_movements_qty_not_zero', sql`${table.qty} <> 0`),
+      check('inventory_movements_cost_not_negative', sql`${table.unitCost} >= 0`),
+      check(
+        'inventory_movements_type_valid',
+        sql`${table.type} in ('opening', 'purchase', 'sale', 'return', 'adjustment', 'damaged', 'expired', 'opname', 'reversal')`,
+      ),
+    ],
+  )

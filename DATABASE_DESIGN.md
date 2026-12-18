@@ -35,7 +35,7 @@ Columns are finalized phase by phase, through migrations.
 | inventory_movements | product_id, type, qty (signed), unit_cost, ref_type, ref_id, user_id (append-only) |
 | stock_opnames / stock_opname_items | counted_qty, system_qty |
 
-Movement types: purchase, sale, return, adjustment, damaged, expired, opname, reversal.
+Movement types: opening, purchase, sale, return, adjustment, damaged, expired, opname, reversal.
 
 ### Purchasing
 | Table | Key columns |
@@ -85,6 +85,8 @@ The owner can only read them (Row Level Security). Only the upload function writ
 10. Prices. The price for a sale line is looked up by (unit, customer's tier). If the tier has no price for that unit, the default tier (Eceran) price is used. The price actually used is copied into `sale_items`.
 11. Decimal quantities are allowed only for products with `allow_decimal_qty` (kg, liter). Others must be whole numbers.
 12. Selling by amount (for example Rp5.000 of sugar): the cashier enters the amount, the system computes qty = amount / price, rounded to 3 decimals, and `sale_items` keeps the line total that was actually paid, so the total is exact.
+
+13. Stock movements. `inventory_movements.qty` is signed and always in the base unit; `unit_cost` is the cost per base unit at that moment. Rows are append-only (a database trigger refuses update, delete and truncate). Opening stock carries an entered cost and updates the average by rule 3. Positive adjustments, negative adjustments, damaged and expired use the current average cost and never change it. A correction is a new movement, never an edit.
 
 ## Indexes (initial)
 product_barcodes(barcode), product_unit_prices(product_unit_id, price_tier_id), products(name), sales(business_date), sale_items(sale_id), inventory_movements(product_id, created_at), sync_outbox(status, next_attempt_at).
