@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | 3.2b Products API |
-| Last completed | 3.2a Product, unit, price tier, and barcode tables |
+| Current task | 3.2d Edit products and change prices (API) |
+| Last completed | 3.2c Products page (web build passes; browser check of Aqua, duplicate SKU and cashier view still to be confirmed by the user) |
 | Status | In progress |
-| Next task | 3.2c Products page |
+| Next task | 3.2e Edit, price and archive screens, then barcodes and extra units |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -39,6 +39,8 @@ Accounts, permissions, audit log, app layout, user list, categories.
 - Rename, duplicate refusal, archive and restore work for categories.
 - Design decided: base unit plus conversion units, Eceran and Grosir price tiers, per-purchase sack size, decimal quantities (see DATABASE_DESIGN.md and TECHNICAL_DECISIONS.md 16 to 19).
 - Product tables migrated; price tiers Eceran (default) and Grosir seeded; a base unit with factor 0 is refused and the whole failed statement is rolled back.
+- Products API: saves product with units, prices and barcodes in one transaction; list shows Gula pasir (kg, karung, Grosir price) and Indomie Goreng (bungkus, dus). Duplicate SKU, duplicate barcode and decimal factor on a whole-number product are refused without leaving partial data.
+- Products page builds without errors.
 
 ## Known errors
 None.

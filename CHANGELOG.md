@@ -1,5 +1,11 @@
 # WarungOS: Changelog
 
+## 2026-12-18: Products page
+- Added the Products page (list, add form with units, prices and barcodes) and menu entry.
+
+## 2026-12-18: Products API
+- Added GET and POST /api/products (one transaction, audit log, price history, cost hidden).
+
 ## 2026-12-18: Product tables
 - Documented product, unit, price tier and barcode design; added the tables, constraints and price tier seed.
 
