@@ -1,5 +1,16 @@
 import { sql } from 'drizzle-orm'
-import { boolean, check, jsonb, uniqueIndex, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core'
+import {
+  boolean,
+  check,
+  jsonb,
+  numeric,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+  uuid,
+} from 'drizzle-orm/pg-core'
 
 export const roles = pgTable('roles', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -80,3 +91,100 @@ export const sessions = pgTable('sessions', {
     },
     (table) => [uniqueIndex('categories_name_unique').on(sql`lower(${table.name})`)],
   )
+
+  export const priceTiers = pgTable(
+    'price_tiers',
+    {
+      id: uuid('id').primaryKey().defaultRandom(),
+      name: text('name').notNull(),
+      isDefault: boolean('is_default').notNull().default(false),
+      createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    },
+    (table) => [
+      uniqueIndex('price_tiers_name_unique').on(sql`lower(${table.name})`),
+      // Only one tier can be the default
+      uniqueIndex('price_tiers_one_default').on(table.isDefault).where(sql`${table.isDefault}`),
+    ],
+  )
+  
+  export const products = pgTable(
+    'products',
+    {
+      id: uuid('id').primaryKey().defaultRandom(),
+      sku: text('sku').notNull(),
+      name: text('name').notNull(),
+      categoryId: uuid('category_id').references(() => categories.id),
+      // Smallest unit, for example bungkus, botol, kg, liter
+      baseUnit: text('base_unit').notNull(),
+      allowDecimalQty: boolean('allow_decimal_qty').notNull().default(false),
+      // Always counted in the base unit. May be negative (selling past recorded stock)
+      stockQty: numeric('stock_qty', { precision: 14, scale: 3 }).notNull().default('0'),
+      avgCost: numeric('avg_cost', { precision: 14, scale: 4 }).notNull().default('0'),
+      minStock: numeric('min_stock', { precision: 14, scale: 3 }).notNull().default('0'),
+      isActive: boolean('is_active').notNull().default(true),
+      createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp('updated_at', { withTimezone: true })
+        .notNull()
+        .defaultNow()
+        .$onUpdate(() => new Date()),
+    },
+    (table) => [
+      uniqueIndex('products_sku_unique').on(sql`lower(${table.sku})`),
+      check('products_min_stock_not_negative', sql`${table.minStock} >= 0`),
+      check('products_avg_cost_not_negative', sql`${table.avgCost} >= 0`),
+    ],
+  )
+  
+  export const productUnits = pgTable(
+    'product_units',
+    {
+      id: uuid('id').primaryKey().defaultRandom(),
+      productId: uuid('product_id').notNull().references(() => products.id),
+      name: text('name').notNull(),
+      // How many base units are in one of this unit, for example dus = 40
+      factor: numeric('factor', { precision: 14, scale: 3 }).notNull(),
+      isBase: boolean('is_base').notNull().default(false),
+      isActive: boolean('is_active').notNull().default(true),
+      createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    },
+    (table) => [
+      uniqueIndex('product_units_name_unique').on(table.productId, sql`lower(${table.name})`),
+      uniqueIndex('product_units_one_base').on(table.productId).where(sql`${table.isBase}`),
+      check('product_units_factor_positive', sql`${table.factor} > 0`),
+      check('product_units_base_factor_is_one', sql`NOT ${table.isBase} OR ${table.factor} = 1`),
+    ],
+  )
+  
+  export const productUnitPrices = pgTable(
+    'product_unit_prices',
+    {
+      productUnitId: uuid('product_unit_id').notNull().references(() => productUnits.id),
+      priceTierId: uuid('price_tier_id').notNull().references(() => priceTiers.id),
+      price: numeric('price', { precision: 14, scale: 2 }).notNull(),
+      updatedAt: timestamp('updated_at', { withTimezone: true })
+        .notNull()
+        .defaultNow()
+        .$onUpdate(() => new Date()),
+    },
+    (table) => [
+      primaryKey({ columns: [table.productUnitId, table.priceTierId] }),
+      check('product_unit_prices_not_negative', sql`${table.price} >= 0`),
+    ],
+  )
+  
+  export const productBarcodes = pgTable('product_barcodes', {
+    id: uuid('id').primaryKey().defaultRandom(),
+    barcode: text('barcode').notNull().unique(),
+    productUnitId: uuid('product_unit_id').notNull().references(() => productUnits.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  })
+  
+  export const priceHistory = pgTable('price_history', {
+    id: uuid('id').primaryKey().defaultRandom(),
+    productUnitId: uuid('product_unit_id').notNull().references(() => productUnits.id),
+    priceTierId: uuid('price_tier_id').notNull().references(() => priceTiers.id),
+    oldPrice: numeric('old_price', { precision: 14, scale: 2 }),
+    newPrice: numeric('new_price', { precision: 14, scale: 2 }).notNull(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  })

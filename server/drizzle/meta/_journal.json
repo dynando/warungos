@@ -43,6 +43,13 @@
       "when": 1797520747115,
       "tag": "0005_nappy_dakota_north",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797562721499,
+      "tag": "0006_violet_tyrannus",
+      "breakpoints": true
     }
   ]
 }

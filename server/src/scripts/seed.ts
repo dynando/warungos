@@ -1,6 +1,6 @@
 import { db, pool } from '../db.ts'
 import { CASHIER_PERMISSIONS, PERMISSIONS } from '../permissions.ts'
-import { permissions, rolePermissions, roles } from '../schema.ts'
+import { permissions, priceTiers, rolePermissions, roles } from '../schema.ts'
 
 try {
   // Safe to run more than once: existing rows are skipped
@@ -21,7 +21,11 @@ try {
   )
 
   await db.insert(rolePermissions).values(links).onConflictDoNothing()
-  console.log('Roles and permissions are ready')
+  await db
+  .insert(priceTiers)
+  .values([{ name: 'Eceran', isDefault: true }, { name: 'Grosir' }])
+  .onConflictDoNothing()
+  console.log('Roles, permissions, and price tiers are ready')
 } finally {
   await pool.end()
 }
