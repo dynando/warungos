@@ -1,3 +1,4 @@
+import BarcodeEditor from './BarcodeEditor'
 import { useCallback, useEffect, useState } from 'react'
 
 type Unit = {
@@ -214,6 +215,7 @@ function Products({ canManage }: { canManage: boolean }) {
   const [busy, setBusy] = useState(false)
   const [editingProduct, setEditingProduct] = useState<string | null>(null)
   const [editingUnit, setEditingUnit] = useState<string | null>(null)
+  const [editingBarcodes, setEditingBarcodes] = useState<string | null>(null)
 
   const [sku, setSku] = useState('')
   const [name, setName] = useState('')
@@ -527,10 +529,15 @@ function Products({ canManage }: { canManage: boolean }) {
                       {Object.entries(unit.prices)
                         .map(([tier, price]) => `${tier} ${rupiah.format(Number(price))}`)
                         .join(' · ')}
-                      {canManage && (
-                        <button className="px-2 py-1 text-xs" onClick={() => setEditingUnit(unit.id)}>
-                          Ubah harga
-                        </button>
+                                            {canManage && (
+                        <>
+                          <button className="px-2 py-1 text-xs" onClick={() => setEditingUnit(unit.id)}>
+                            Ubah harga
+                          </button>
+                          <button className="px-2 py-1 text-xs" onClick={() => setEditingBarcodes(unit.id)}>
+                            Barcode
+                          </button>
+                        </>
                       )}
                     </span>
                   </div>
@@ -541,6 +548,14 @@ function Products({ canManage }: { canManage: boolean }) {
                         setEditingUnit(null)
                         if (saved) void load()
                       }}
+                    />
+                  )}
+                                    {editingBarcodes === unit.id && (
+                    <BarcodeEditor
+                      unitId={unit.id}
+                      barcodes={unit.barcodes}
+                      onChanged={() => void load()}
+                      onClose={() => setEditingBarcodes(null)}
                     />
                   )}
                 </li>
