@@ -1,5 +1,11 @@
 # WarungOS: Changelog
 
+## 2026-12-18: Barcode screen
+- Added the barcode screen (add by typing or scanning, remove) to the Products page.
+
+## 2026-12-18: Barcode API
+- Added API to add and remove barcodes on a product unit, with audit log.
+
 ## 2026-12-18: Product screens
 - Added edit, price change and archive screens to the Products page.
 

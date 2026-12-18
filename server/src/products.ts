@@ -497,4 +497,96 @@ export async function productRoutes(app: FastifyInstance) {
       return { status: 'ok' }
     },
   )
+
+  app.post<{ Params: { id: string }; Body: UnitInput }>(
+    '/api/products/:id/units',
+    { schema: { params: idParams, body: unitSchema }, preHandler: requirePermission('products.manage') },
+    async (request, reply) => {
+      const { id } = request.params
+      const input = request.body
+      const unitName = input.name.trim()
+      const codes = (input.barcodes ?? []).map((code) => code.trim())
+
+      if (!unitName) return reply.code(400).send({ message: 'Nama satuan wajib diisi' })
+      if (input.factor === 1) return reply.code(400).send({ message: 'Faktor 1 sudah dipakai satuan dasar' })
+      if (!hasMaxDecimals(input.factor, 3)) return reply.code(400).send({ message: 'Faktor maksimal 3 angka desimal' })
+      if (
+        !hasMaxDecimals(input.retailPrice, 2) ||
+        (input.wholesalePrice !== undefined && !hasMaxDecimals(input.wholesalePrice, 2))
+      ) {
+        return reply.code(400).send({ message: 'Harga maksimal 2 angka desimal' })
+      }
+      if (codes.some((code) => !code)) return reply.code(400).send({ message: 'Barcode tidak boleh kosong' })
+      if (new Set(codes).size !== codes.length) {
+        return reply.code(400).send({ message: 'Ada barcode yang kembar di permintaan ini' })
+      }
+
+      const [product] = await db
+        .select({ id: products.id, allowDecimalQty: products.allowDecimalQty })
+        .from(products)
+        .where(eq(products.id, id))
+      if (!product) return reply.code(404).send({ message: 'Produk tidak ditemukan' })
+      if (!product.allowDecimalQty && !Number.isInteger(input.factor)) {
+        return reply.code(400).send({ message: 'Barang ini tidak boleh desimal, jadi faktor satuan harus bilangan bulat' })
+      }
+
+      const tiers = await db.select().from(priceTiers)
+      const retailTier = tiers.find((tier) => tier.isDefault)
+      const wholesaleTier = tiers.find((tier) => tier.name.toLowerCase() === 'grosir')
+      if (!retailTier || !wholesaleTier) {
+        return reply.code(500).send({ message: 'Tingkat harga belum ada. Jalankan "npm run seed".' })
+      }
+
+      try {
+        const unit = await db.transaction(async (tx) => {
+          const [saved] = await tx
+            .insert(productUnits)
+            .values({ productId: id, name: unitName, factor: String(input.factor), isBase: false })
+            .returning({ id: productUnits.id, name: productUnits.name })
+
+          const prices = [{ tierId: retailTier.id, price: input.retailPrice }]
+          if (input.wholesalePrice !== undefined) {
+            prices.push({ tierId: wholesaleTier.id, price: input.wholesalePrice })
+          }
+          await tx.insert(productUnitPrices).values(
+            prices.map((row) => ({ productUnitId: saved.id, priceTierId: row.tierId, price: String(row.price) })),
+          )
+          await tx.insert(priceHistory).values(
+            prices.map((row) => ({
+              productUnitId: saved.id,
+              priceTierId: row.tierId,
+              newPrice: String(row.price),
+              userId: request.userId,
+            })),
+          )
+          if (codes.length > 0) {
+            await tx.insert(productBarcodes).values(codes.map((barcode) => ({ barcode, productUnitId: saved.id })))
+          }
+
+          await writeAudit(
+            {
+              userId: request.userId,
+              action: 'unit.add',
+              entity: 'product',
+              entityId: id,
+              after: { unit: saved, factor: input.factor, barcodes: codes },
+            },
+            tx,
+          )
+          return saved
+        })
+
+        return reply.code(201).send(unit)
+      } catch (error) {
+        const cause = dbError(error)
+        if (cause.code === '23505') {
+          const constraint = cause.constraint ?? ''
+          if (constraint.includes('barcode')) return reply.code(409).send({ message: 'Barcode sudah dipakai' })
+          if (constraint.includes('name')) return reply.code(409).send({ message: 'Nama satuan sudah dipakai' })
+          return reply.code(409).send({ message: 'Data sudah ada' })
+        }
+        throw error
+      }
+    },
+  )
 }
