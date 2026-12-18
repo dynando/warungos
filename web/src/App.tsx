@@ -4,6 +4,7 @@ import Users from './pages/Users'
 import { useCallback, useEffect, useState } from 'react'
 import Login, { type User } from './Login'
 import Categories from './pages/Categories'
+import Products from './pages/Products'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -45,10 +46,16 @@ function App() {
           <Route path="/" element={<h1 className="text-2xl font-bold">Halo, {user.username}</h1>} />
           {user.permissions.includes('users.manage') && <Route path="/pengguna" element={<Users />} />}
           {user.permissions.includes('products.view') && (
-            <Route
-              path="/kategori"
-              element={<Categories canManage={user.permissions.includes('products.manage')} />}
-            />
+            <>
+              <Route
+                path="/produk"
+                element={<Products canManage={user.permissions.includes('products.manage')} />}
+              />
+              <Route
+                path="/kategori"
+                element={<Categories canManage={user.permissions.includes('products.manage')} />}
+              />
+            </>
           )}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

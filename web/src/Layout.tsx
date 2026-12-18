@@ -19,9 +19,14 @@ function Layout({ user, onLogout, children }: Props) {
             Beranda
           </NavLink>
           {user.permissions.includes('products.view') && (
-            <NavLink to="/kategori" className={linkClass}>
-              Kategori
-            </NavLink>
+            <>
+              <NavLink to="/produk" className={linkClass}>
+                Produk
+              </NavLink>
+              <NavLink to="/kategori" className={linkClass}>
+                Kategori
+              </NavLink>
+            </>
           )}
           {user.permissions.includes('users.manage') && (
             <NavLink to="/pengguna" className={linkClass}>
