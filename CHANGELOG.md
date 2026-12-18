@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-18: Product screens
+- Added edit, price change and archive screens to the Products page.
+
 ## 2026-12-18: Product edit and prices
 - Added product edit, archive, and price change API with price history and audit log.
 

@@ -147,6 +147,26 @@ type ProductUpdate = {
     },
   }
 
+  const barcodeAddSchema = {
+    params: idParams,
+    body: {
+      type: 'object',
+      required: ['barcode'],
+      additionalProperties: false,
+      properties: { barcode: { type: 'string', minLength: 1, maxLength: 50 } },
+    },
+  }
+  
+  const barcodeRemoveSchema = {
+    params: {
+      type: 'object',
+      properties: {
+        id: { type: 'string', format: 'uuid' },
+        barcode: { type: 'string', minLength: 1, maxLength: 50 },
+      },
+    },
+  }
+
 export async function productRoutes(app: FastifyInstance) {
   app.get('/api/products', { preHandler: requirePermission('products.view') }, async () => {
     // avg_cost is deliberately not selected: costs need the costs.view permission
@@ -417,6 +437,64 @@ export async function productRoutes(app: FastifyInstance) {
 
       if (!changed) return reply.code(404).send({ message: 'Satuan tidak ditemukan' })
       return { changed }
+    },
+  )
+
+  app.post<{ Params: { id: string }; Body: { barcode: string } }>(
+    '/api/product-units/:id/barcodes',
+    { schema: barcodeAddSchema, preHandler: requirePermission('products.manage') },
+    async (request, reply) => {
+      const { id } = request.params
+      const barcode = request.body.barcode.trim()
+      if (!barcode) return reply.code(400).send({ message: 'Barcode tidak boleh kosong' })
+
+      try {
+        const created = await db.transaction(async (tx) => {
+          const [unit] = await tx.select({ id: productUnits.id }).from(productUnits).where(eq(productUnits.id, id))
+          if (!unit) return null
+
+          const [saved] = await tx
+            .insert(productBarcodes)
+            .values({ barcode, productUnitId: id })
+            .returning({ barcode: productBarcodes.barcode })
+          await writeAudit(
+            { userId: request.userId, action: 'barcode.add', entity: 'product_unit', entityId: id, after: saved },
+            tx,
+          )
+          return saved
+        })
+
+        if (!created) return reply.code(404).send({ message: 'Satuan tidak ditemukan' })
+        return reply.code(201).send(created)
+      } catch (error) {
+        if (dbError(error).code === '23505') return reply.code(409).send({ message: 'Barcode sudah dipakai' })
+        throw error
+      }
+    },
+  )
+
+  app.delete<{ Params: { id: string; barcode: string } }>(
+    '/api/product-units/:id/barcodes/:barcode',
+    { schema: barcodeRemoveSchema, preHandler: requirePermission('products.manage') },
+    async (request, reply) => {
+      const { id, barcode } = request.params
+
+      const removed = await db.transaction(async (tx) => {
+        const [row] = await tx
+          .delete(productBarcodes)
+          .where(and(eq(productBarcodes.productUnitId, id), eq(productBarcodes.barcode, barcode)))
+          .returning({ barcode: productBarcodes.barcode })
+        if (row) {
+          await writeAudit(
+            { userId: request.userId, action: 'barcode.remove', entity: 'product_unit', entityId: id, before: row },
+            tx,
+          )
+        }
+        return row
+      })
+
+      if (!removed) return reply.code(404).send({ message: 'Barcode tidak ditemukan' })
+      return { status: 'ok' }
     },
   )
 }

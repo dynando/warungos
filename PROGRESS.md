@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | 3.2e Edit, price and archive screens |
-| Last completed | 3.2d Product edit and price change API (price history verified) |
+| Current task | 3.2f Barcode API (add and remove) |
+| Last completed | 3.2e Edit, price and archive screens |
 | Status | In progress |
-| Next task | 3.2f Barcodes and extra units for existing products |
+| Next task | 3.2g Barcode screen, then extra units for existing products |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -43,6 +43,7 @@ Accounts, permissions, audit log, app layout, user list, categories.
 - Products page builds without errors.
 - Products can be added from the page (Aqua 600 ml with botol and dus exists, its prices are in price history).
 - PATCH /api/products/:id edits name, SKU, category, minimum stock and archives; a duplicate SKU is refused. PUT /api/product-units/:id/prices changes prices; repeating the same price changes nothing; each change is in price_history (karung Eceran 875000 to 900000, Grosir empty to 880000).
+- Product edit, price change and archive work from the Products page (owner only; the cashier sees no buttons).
 
 ## Known errors
 None.
