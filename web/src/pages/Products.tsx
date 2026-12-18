@@ -1,5 +1,6 @@
 import BarcodeEditor from './BarcodeEditor'
 import { useCallback, useEffect, useState } from 'react'
+import AddUnitForm from './AddUnitForm'
 
 type Unit = {
   id: string
@@ -216,6 +217,7 @@ function Products({ canManage }: { canManage: boolean }) {
   const [editingProduct, setEditingProduct] = useState<string | null>(null)
   const [editingUnit, setEditingUnit] = useState<string | null>(null)
   const [editingBarcodes, setEditingBarcodes] = useState<string | null>(null)
+  const [addingUnit, setAddingUnit] = useState<string | null>(null)
 
   const [sku, setSku] = useState('')
   const [name, setName] = useState('')
@@ -502,6 +504,9 @@ function Products({ canManage }: { canManage: boolean }) {
                 <button className="text-sm" onClick={() => toggleActive(product)}>
                   {product.isActive ? 'Arsipkan' : 'Aktifkan'}
                 </button>
+                <button className="text-sm" onClick={() => setAddingUnit(product.id)}>
+                  Tambah satuan
+                </button>
               </div>
             )}
 
@@ -513,6 +518,15 @@ function Products({ canManage }: { canManage: boolean }) {
                   setEditingProduct(null)
                   if (saved) void load()
                 }}
+              />
+            )}
+
+{addingUnit === product.id && (
+              <AddUnitForm
+                productId={product.id}
+                baseUnit={product.baseUnit}
+                onSaved={() => void load()}
+                onClose={() => setAddingUnit(null)}
               />
             )}
 
