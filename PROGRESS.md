@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | 3.2a Product, unit, price tier, and barcode tables |
-| Last completed | 3.1 Categories (add, rename, archive) |
-| Status | Not started |
-| Next task | 3.2b Products API |
+| Current task | 3.2b Products API |
+| Last completed | 3.2a Product, unit, price tier, and barcode tables |
+| Status | In progress |
+| Next task | 3.2c Products page |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -38,6 +38,7 @@ Accounts, permissions, audit log, app layout, user list, categories.
 - Categories page lists and adds categories; the add form is hidden from cashiers.
 - Rename, duplicate refusal, archive and restore work for categories.
 - Design decided: base unit plus conversion units, Eceran and Grosir price tiers, per-purchase sack size, decimal quantities (see DATABASE_DESIGN.md and TECHNICAL_DECISIONS.md 16 to 19).
+- Product tables migrated; price tiers Eceran (default) and Grosir seeded; a base unit with factor 0 is refused and the whole failed statement is rolled back.
 
 ## Known errors
 None.

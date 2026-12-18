@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-18: Product tables
+- Documented product, unit, price tier and barcode design; added the tables, constraints and price tier seed.
+
 ## 2026-12-17: Categories
 - Added categories: table, API, page, rename and archive.
 
