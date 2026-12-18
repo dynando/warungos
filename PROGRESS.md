@@ -5,7 +5,7 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | 3.2a Product, unit, and barcode tables |
+| Current task | 3.2a Product, unit, price tier, and barcode tables |
 | Last completed | 3.1 Categories (add, rename, archive) |
 | Status | Not started |
 | Next task | 3.2b Products API |
@@ -37,6 +37,7 @@ Accounts, permissions, audit log, app layout, user list, categories.
 - Categories API saves a category and refuses a duplicate name in any letter case.
 - Categories page lists and adds categories; the add form is hidden from cashiers.
 - Rename, duplicate refusal, archive and restore work for categories.
+- Design decided: base unit plus conversion units, Eceran and Grosir price tiers, per-purchase sack size, decimal quantities (see DATABASE_DESIGN.md and TECHNICAL_DECISIONS.md 16 to 19).
 
 ## Known errors
 None.

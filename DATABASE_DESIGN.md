@@ -26,10 +26,12 @@ Columns are finalized phase by phase, through migrations.
 | Table | Key columns |
 |---|---|
 | categories | name (unique) |
-| products | sku (unique), name, category_id, base_unit, stock_qty, avg_cost, min_stock |
-| product_units | product_id, name, factor > 0, sell_price >= 0 |
+| products | sku (unique), name, category_id, base_unit, allow_decimal_qty, stock_qty, avg_cost, min_stock, is_active |
+| product_units | product_id, name, factor > 0 (1 = the base unit; one base unit row per product), is_active |
+| price_tiers | name (unique), is_default. Seeded with Eceran (default) and Grosir |
+| product_unit_prices | product_unit_id, price_tier_id, price >= 0 (unique pair). A missing Grosir row falls back to Eceran |
 | product_barcodes | barcode (unique), product_unit_id |
-| price_history | product_unit_id, old_price, new_price, user_id |
+| price_history | product_unit_id, price_tier_id, old_price, new_price, user_id |
 | inventory_movements | product_id, type, qty (signed), unit_cost, ref_type, ref_id, user_id (append-only) |
 | stock_opnames / stock_opname_items | counted_qty, system_qty |
 
@@ -40,14 +42,14 @@ Movement types: purchase, sale, return, adjustment, damaged, expired, opname, re
 |---|---|
 | suppliers | name, phone |
 | purchases | number (unique), supplier_id, total, payment_type, status |
-| purchase_items | purchase_id, product_unit_id, qty, factor, unit_cost |
+| purchase_items | purchase_id, product_unit_id, qty, factor (editable per line, see rule 9), unit_cost |
 | supplier_payables | purchase_id, amount, due_date, status |
 | payable_payments | payable_id, amount > 0, method |
 
 ### Sales
 | Table | Key columns |
 |---|---|
-| customers | name, phone |
+| customers | name, phone, price_tier_id (default: Eceran). Wholesale and regular customers use Grosir |
 | cash_shifts | user_id, opened_at, closed_at, opening_cash, counted_cash |
 | sales | number (unique), request_id (unique), business_date, user_id, shift_id, customer_id, total, status |
 | sale_items | sale_id, product_id, name_snapshot, unit_snapshot, factor, qty, price, cost_snapshot, discount |
@@ -79,5 +81,10 @@ The owner can only read them (Row Level Security). Only the upload function writ
 7. Buying stock and paying supplier debt are not expenses or COGS.
 8. A repeated `request_id` returns the existing sale instead of creating another.
 
+9. Units and sack sizes. Stock is stored in the base unit. A product unit has a default `factor` (for example sack = 50 kg). The factor on a `purchase_items` row can be changed for that purchase only, so a 25 kg sack from another supplier is received correctly, and the stored factor is a snapshot that never changes later. Cost is converted to the base unit.
+10. Prices. The price for a sale line is looked up by (unit, customer's tier). If the tier has no price for that unit, the default tier (Eceran) price is used. The price actually used is copied into `sale_items`.
+11. Decimal quantities are allowed only for products with `allow_decimal_qty` (kg, liter). Others must be whole numbers.
+12. Selling by amount (for example Rp5.000 of sugar): the cashier enters the amount, the system computes qty = amount / price, rounded to 3 decimals, and `sale_items` keeps the line total that was actually paid, so the total is exact.
+
 ## Indexes (initial)
-product_barcodes(barcode), products(name), sales(business_date), sale_items(sale_id), inventory_movements(product_id, created_at), sync_outbox(status, next_attempt_at).
+product_barcodes(barcode), product_unit_prices(product_unit_id, price_tier_id), products(name), sales(business_date), sale_items(sale_id), inventory_movements(product_id, created_at), sync_outbox(status, next_attempt_at).

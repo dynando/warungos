@@ -17,6 +17,12 @@ All entries approved 2026-12-17 unless marked otherwise.
 | 11 | Reversal records instead of deleting | Full history |
 | 12 | QRIS is confirmed manually by the cashier | Works without a payment provider |
 | 13 | Times stored as timestamptz; business date uses Asia/Jakarta | Correct daily reports |
+| 14 | The API uses its own database user (`warungos_app`), not the `postgres` superuser; settings live in `server/.env`, which is not committed | Limits damage and keeps passwords out of Git |
+| 15 | 5 failed logins lock a username for 5 minutes; kept in server memory | Simple and enough for one local server; a restart clears locks |
+| 16 | Each product has one base unit (smallest, for example bungkus, botol, kg, liter); stock is always stored in it. Other units (dus, karung) convert by a factor | One stock number per product, no mismatch between units |
+| 17 | Prices live in `product_unit_prices` per unit and per price tier. Two tiers at the start: Eceran (default) and Grosir; "langganan" uses Grosir. Missing Grosir price falls back to Eceran; more tiers can be added later | Retail and wholesale prices without empty prices at the cashier |
+| 18 | Sack or carton size can be changed on each purchase line, and the factor used is saved on that line | Suppliers use different sizes (for example 50 kg or 25 kg) without changing the product |
+| 19 | Decimal quantities only for products flagged `allow_decimal_qty`; sales by amount (Rp5.000) store the exact amount paid | Weighed goods work, and totals are not off by rounding |
 
 ## Pending
 - Owner dashboard hosting. Vercel's free plan is non-commercial only; Cloudflare Pages is a candidate whose business-use terms are not yet checked.
