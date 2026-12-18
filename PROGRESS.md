@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | 3.2d Edit products and change prices (API) |
-| Last completed | 3.2c Products page (web build passes; browser check of Aqua, duplicate SKU and cashier view still to be confirmed by the user) |
+| Current task | 3.2e Edit, price and archive screens |
+| Last completed | 3.2d Product edit and price change API (price history verified) |
 | Status | In progress |
-| Next task | 3.2e Edit, price and archive screens, then barcodes and extra units |
+| Next task | 3.2f Barcodes and extra units for existing products |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -41,6 +41,8 @@ Accounts, permissions, audit log, app layout, user list, categories.
 - Product tables migrated; price tiers Eceran (default) and Grosir seeded; a base unit with factor 0 is refused and the whole failed statement is rolled back.
 - Products API: saves product with units, prices and barcodes in one transaction; list shows Gula pasir (kg, karung, Grosir price) and Indomie Goreng (bungkus, dus). Duplicate SKU, duplicate barcode and decimal factor on a whole-number product are refused without leaving partial data.
 - Products page builds without errors.
+- Products can be added from the page (Aqua 600 ml with botol and dus exists, its prices are in price history).
+- PATCH /api/products/:id edits name, SKU, category, minimum stock and archives; a duplicate SKU is refused. PUT /api/product-units/:id/prices changes prices; repeating the same price changes nothing; each change is in price_history (karung Eceran 875000 to 900000, Grosir empty to 880000).
 
 ## Known errors
 None.

@@ -43,12 +43,177 @@ const rupiah = new Intl.NumberFormat('id-ID', {
 })
 const quantity = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 3 })
 
+// Sends a change to the API. Returns an error message, or null when it worked
+async function send(url: string, method: 'PATCH' | 'PUT', payload: unknown): Promise<string | null> {
+  try {
+    const response = await fetch(url, {
+      method,
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    if (response.ok) return null
+    const data: { message?: string } = await response.json()
+    return data.message ?? 'Gagal menyimpan'
+  } catch {
+    return 'Server tidak dapat dihubungi'
+  }
+}
+
+type EditorProps = { onDone: (saved: boolean) => void }
+
+function ProductEditor({ product, categories, onDone }: EditorProps & { product: Product; categories: Category[] }) {
+  const [sku, setSku] = useState(product.sku)
+  const [name, setName] = useState(product.name)
+  const [categoryId, setCategoryId] = useState(product.categoryId ?? '')
+  const [minStock, setMinStock] = useState(String(Number(product.minStock)))
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function save() {
+    setBusy(true)
+    setError('')
+    const message = await send(`/api/products/${product.id}`, 'PATCH', {
+      sku,
+      name,
+      categoryId: categoryId || null,
+      minStock: Number(minStock || 0),
+    })
+    setBusy(false)
+    if (message) setError(message)
+    else onDone(true)
+  }
+
+  return (
+    <form
+      className="border-line bg-canvas mt-3 space-y-3 rounded-lg border p-3"
+      onSubmit={(event) => {
+        event.preventDefault()
+        save()
+      }}
+    >
+      <div className="grid gap-3 md:grid-cols-2">
+        <label className="block text-sm font-medium">
+          SKU
+          <input className="mt-1 block w-full" value={sku} onChange={(e) => setSku(e.target.value)} maxLength={40} required />
+        </label>
+        <label className="block text-sm font-medium">
+          Nama produk
+          <input className="mt-1 block w-full" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} required />
+        </label>
+        <label className="block text-sm font-medium">
+          Kategori
+          <select
+            className="border-line bg-surface mt-1 block w-full rounded-lg border px-3 py-2"
+            value={categoryId}
+            onChange={(e) => setCategoryId(e.target.value)}
+          >
+            <option value="">Tanpa kategori</option>
+            {categories
+              .filter((category) => category.isActive || category.id === product.categoryId)
+              .map((category) => (
+                <option key={category.id} value={category.id}>
+                  {category.name}
+                </option>
+              ))}
+          </select>
+        </label>
+        <label className="block text-sm font-medium">
+          Stok minimum ({product.baseUnit})
+          <input
+            className="mt-1 block w-full"
+            type="number"
+            min="0"
+            step="any"
+            value={minStock}
+            onChange={(e) => setMinStock(e.target.value)}
+          />
+        </label>
+      </div>
+      {error && (
+        <p role="alert" className="text-danger text-sm">
+          {error}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button className="bg-primary border-transparent font-semibold text-white" disabled={busy}>
+          {busy ? 'Menyimpan...' : 'Simpan'}
+        </button>
+        <button type="button" onClick={() => onDone(false)}>
+          Batal
+        </button>
+      </div>
+    </form>
+  )
+}
+
+function PriceEditor({ unit, onDone }: EditorProps & { unit: Unit }) {
+  const [retail, setRetail] = useState(unit.prices.Eceran ? String(Number(unit.prices.Eceran)) : '')
+  const [wholesale, setWholesale] = useState(unit.prices.Grosir ? String(Number(unit.prices.Grosir)) : '')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  async function save() {
+    if (retail === '' && wholesale === '') {
+      setError('Isi minimal satu harga')
+      return
+    }
+    setBusy(true)
+    setError('')
+    const message = await send(`/api/product-units/${unit.id}/prices`, 'PUT', {
+      ...(retail !== '' ? { retailPrice: Number(retail) } : {}),
+      ...(wholesale !== '' ? { wholesalePrice: Number(wholesale) } : {}),
+    })
+    setBusy(false)
+    if (message) setError(message)
+    else onDone(true)
+  }
+
+  return (
+    <form
+      className="border-line bg-canvas mt-2 space-y-2 rounded-lg border p-3"
+      onSubmit={(event) => {
+        event.preventDefault()
+        save()
+      }}
+    >
+      <div className="grid gap-3 md:grid-cols-2">
+        <label className="block text-sm font-medium">
+          Harga eceran
+          <input className="mt-1 block w-full" type="number" min="0" step="any" value={retail} onChange={(e) => setRetail(e.target.value)} />
+        </label>
+        <label className="block text-sm font-medium">
+          Harga grosir
+          <input className="mt-1 block w-full" type="number" min="0" step="any" value={wholesale} onChange={(e) => setWholesale(e.target.value)} />
+        </label>
+      </div>
+      <p className="text-muted text-sm">
+        Harga grosir yang sudah ada hanya bisa diganti, tidak bisa dikosongkan. Setiap perubahan tercatat di riwayat harga.
+      </p>
+      {error && (
+        <p role="alert" className="text-danger text-sm">
+          {error}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button className="bg-primary border-transparent font-semibold text-white" disabled={busy}>
+          {busy ? 'Menyimpan...' : 'Simpan harga'}
+        </button>
+        <button type="button" onClick={() => onDone(false)}>
+          Batal
+        </button>
+      </div>
+    </form>
+  )
+}
+
 function Products({ canManage }: { canManage: boolean }) {
   const [products, setProducts] = useState<Product[] | null>(null)
   const [categories, setCategories] = useState<Category[]>([])
   const [error, setError] = useState('')
   const [open, setOpen] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [editingProduct, setEditingProduct] = useState<string | null>(null)
+  const [editingUnit, setEditingUnit] = useState<string | null>(null)
 
   const [sku, setSku] = useState('')
   const [name, setName] = useState('')
@@ -126,6 +291,13 @@ function Products({ canManage }: { canManage: boolean }) {
     } finally {
       setBusy(false)
     }
+  }
+
+  async function toggleActive(product: Product) {
+    setError('')
+    const message = await send(`/api/products/${product.id}`, 'PATCH', { isActive: !product.isActive })
+    if (message) setError(message)
+    else await load()
   }
 
   const categoryName = (id: string | null) => categories.find((category) => category.id === id)?.name
@@ -299,9 +471,15 @@ function Products({ canManage }: { canManage: boolean }) {
 
       <ul className="space-y-3">
         {products?.map((product) => (
-          <li key={product.id} className="border-line bg-surface rounded-xl border p-4">
+          <li
+            key={product.id}
+            className={`border-line bg-surface rounded-xl border p-4 ${product.isActive ? '' : 'opacity-60'}`}
+          >
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <p className="text-lg font-semibold">{product.name}</p>
+              <p className="text-lg font-semibold">
+                {product.name}
+                {!product.isActive && <span className="text-muted ml-2 text-sm font-normal">(diarsipkan)</span>}
+              </p>
               <p className="text-muted text-sm">
                 {product.sku}
                 {categoryName(product.categoryId) && ` · ${categoryName(product.categoryId)}`}
@@ -313,19 +491,58 @@ function Products({ canManage }: { canManage: boolean }) {
                 <span className="text-danger ml-2 font-medium">di bawah minimum</span>
               )}
             </p>
+
+            {canManage && (
+              <div className="mt-2 flex gap-2">
+                <button className="text-sm" onClick={() => setEditingProduct(product.id)}>
+                  Ubah
+                </button>
+                <button className="text-sm" onClick={() => toggleActive(product)}>
+                  {product.isActive ? 'Arsipkan' : 'Aktifkan'}
+                </button>
+              </div>
+            )}
+
+            {editingProduct === product.id && (
+              <ProductEditor
+                product={product}
+                categories={categories}
+                onDone={(saved) => {
+                  setEditingProduct(null)
+                  if (saved) void load()
+                }}
+              />
+            )}
+
             <ul className="divide-line mt-2 divide-y text-sm">
               {product.units.map((unit) => (
-                <li key={unit.id} className="flex flex-wrap justify-between gap-2 py-1.5">
-                  <span>
-                    {unit.name}
-                    {!unit.isBase && ` (isi ${quantity.format(Number(unit.factor))} ${product.baseUnit})`}
-                    {unit.barcodes.length > 0 && <span className="text-muted"> · {unit.barcodes.join(', ')}</span>}
-                  </span>
-                  <span>
-                    {Object.entries(unit.prices)
-                      .map(([tier, price]) => `${tier} ${rupiah.format(Number(price))}`)
-                      .join(' · ')}
-                  </span>
+                <li key={unit.id} className="py-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span>
+                      {unit.name}
+                      {!unit.isBase && ` (isi ${quantity.format(Number(unit.factor))} ${product.baseUnit})`}
+                      {unit.barcodes.length > 0 && <span className="text-muted"> · {unit.barcodes.join(', ')}</span>}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      {Object.entries(unit.prices)
+                        .map(([tier, price]) => `${tier} ${rupiah.format(Number(price))}`)
+                        .join(' · ')}
+                      {canManage && (
+                        <button className="px-2 py-1 text-xs" onClick={() => setEditingUnit(unit.id)}>
+                          Ubah harga
+                        </button>
+                      )}
+                    </span>
+                  </div>
+                  {editingUnit === unit.id && (
+                    <PriceEditor
+                      unit={unit}
+                      onDone={(saved) => {
+                        setEditingUnit(null)
+                        if (saved) void load()
+                      }}
+                    />
+                  )}
                 </li>
               ))}
             </ul>
