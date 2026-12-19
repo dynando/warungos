@@ -24,9 +24,9 @@ Legend: [x] done, [ ] not started
 - [x] Design system and app layout
 
 ## Phase 3: Products and inventory
-- [ ] Categories, products, barcodes
-- [ ] Unit conversion
-- [ ] Stock movements and adjustments
+- [x] Categories, products, barcodes
+- [x] Unit conversion (units, price tiers, add-unit; renaming a unit still to do)
+- [ ] Stock movements and adjustments (API done in 3.3a/3.3b; stock page 3.3c in progress)
 - [ ] Low-stock alerts and stock count
 
 ## Phase 4: Purchasing and suppliers

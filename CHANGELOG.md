@@ -1,5 +1,15 @@
 # WarungOS: Changelog
 
+## 2026-12-19: Stock API
+- Added POST /api/products/:id/stock (opening stock, adjustment, damaged, expired) and GET /api/products/:id/movements.
+- Stock and average cost change in one transaction with the product row locked; audit log written.
+
+## 2026-12-18: Inventory movements table
+- Added the append-only inventory_movements table (database trigger refuses update, delete and truncate).
+
+## 2026-12-18: Add-unit screen
+- Added the Tambah satuan screen to the Products page.
+
 ## 2026-12-18: Add units API
 - Added API to add units (for example karung or jeriken) to existing products.
 

@@ -1,21 +1,21 @@
 # WarungOS: Progress
 
-**Last updated:** 2026-12-17
+**Last updated:** 2026-12-19
 
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | 3.3a Inventory movements table (append-only) |
-| Last completed | 3.2 Products, units, prices, barcodes (add-unit screen builds; browser checks still to be confirmed by the user) |
+| Current task | 3.3c Stock page (fill stock, adjustments, movement history) |
+| Last completed | 3.3b Stock API (opening stock, adjustments, movements list) |
 | Status | In progress |
-| Next task | 3.3b Opening stock and stock adjustment API |
+| Next task | Low-stock list, rename a unit, stock count (opname); then Phase 4 |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories.
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API.
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -46,6 +46,15 @@ Accounts, permissions, audit log, app layout, user list, categories.
 - Product edit, price change and archive work from the Products page (owner only; the cashier sees no buttons).
 - Barcode API: add works, a barcode used by another unit is refused, remove works, removing a missing barcode gives 404.
 - Add-unit API: karung for Beras and jeriken for Minyak saved; duplicate name in any letter case, factor 1, and a fractional factor on a whole-number product are refused.
+- Inventory movements table: quantity 0 is refused, update is refused (append-only), nothing is left behind.
+- Stock API on Gula: opening 2 karung at 850000 gives 100 kg (average 17000); opening 10 kg at 18000 gives 110 kg (average 17090.9091); damaged 3 kg gives 107; damaged 500 kg is refused ("Stok tidak cukup"); adjustment without a note is refused; adjustment -2 with a note gives 105. The movements list shows 4 rows and the database shows stock 105.000, average 17090.9091.
+- Decimal quantity on a whole-number product (Indomie 0.5): the re-run with the corrected test setup is not yet confirmed.
+
+## Still to confirm in the browser
+- Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.
+
+## Before the store trial
+- Clear test data (products, stock movements, audit rows) with the `postgres` admin account, because stock movements are append-only for `warungos_app`.
 
 ## Known errors
 None.

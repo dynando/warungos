@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import Login, { type User } from './Login'
 import Categories from './pages/Categories'
 import Products from './pages/Products'
+import Stock from './pages/Stock'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -43,6 +44,7 @@ function App() {
     <BrowserRouter>
       <Layout user={user} onLogout={logout}>
         <Routes>
+          
           <Route path="/" element={<h1 className="text-2xl font-bold">Halo, {user.username}</h1>} />
           {user.permissions.includes('users.manage') && <Route path="/pengguna" element={<Users />} />}
           {user.permissions.includes('products.view') && (
@@ -56,7 +58,8 @@ function App() {
                 element={<Categories canManage={user.permissions.includes('products.manage')} />}
               />
             </>
-          )}
+             )}
+            {user.permissions.includes('products.manage') && <Route path="/stok" element={<Stock />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>
