@@ -25,11 +25,11 @@ Legend: [x] done, [ ] not started
 
 ## Phase 3: Products and inventory
 - [x] Categories, products, barcodes
-- [x] Unit conversion (units, price tiers, add-unit; renaming a unit still to do)
+- [x] Unit conversion (units, price tiers, add unit, rename unit)
 - [x] Stock movements and adjustments (API and stock page)
 - [x] Low-stock page
 - [ ] Stock count (opname)
-- [ ] Rename a unit
+- [x] Rename a unit
 
 ## Phase 4: Purchasing and suppliers
 - [ ] Suppliers

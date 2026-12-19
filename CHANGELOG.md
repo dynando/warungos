@@ -1,5 +1,11 @@
 # WarungOS: Changelog
 
+## 2026-12-19: Rename unit screen
+- Added the Ubah nama button and form for units on the Products page.
+
+## 2026-12-19: Rename unit API
+- Added PATCH /api/product-units/:id (name only; base unit name kept in sync; audit log).
+
 ## 2026-12-19: Low-stock page
 - Added the Stok menipis page (active products below their minimum, largest shortage first).
 

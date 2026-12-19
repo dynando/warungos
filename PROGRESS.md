@@ -5,17 +5,17 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | None (waiting for the next choice: rename a unit, or stock count) |
-| Last completed | 3.4 Low-stock page (after 3.3c stock page) |
+| Current task | 3.6a Stock count (opname) API |
+| Last completed | 3.5 Rename a unit (API and screen) |
 | Status | In progress |
-| Next task | Rename a unit, stock count (opname); then Phase 4 |
+| Next task | 3.6b Stock count screen; then Phase 4 (suppliers, purchases) |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page.
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit.
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -51,6 +51,8 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Decimal quantity on a whole-number product (Indomie 0.5): refused in the Stock page (browser step 6).
 - Stock page (owner only), 7 browser steps passed: menu only for owner, Gula shows 105 kg and 4 history rows, insufficient stock refused, note required for adjustments, opening stock with cost works, whole-number rule, cashier cannot open /stok.
 - Low-stock page: build passes and the 6 browser steps passed (appears and disappears when the minimum changes, archived products hidden, cashier can see it).
+- Rename unit API: base unit rename also updates the product's base unit name; case-only rename works; a name used by another unit (any letter case) is refused; empty name and unknown id are refused; unit factors are unchanged; 2 `unit.rename` audit rows with old and new names.
+- Rename unit screen: build passes and the 7 browser steps passed.
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.

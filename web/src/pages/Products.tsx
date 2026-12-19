@@ -1,6 +1,7 @@
 import BarcodeEditor from './BarcodeEditor'
 import { useCallback, useEffect, useState } from 'react'
 import AddUnitForm from './AddUnitForm'
+import RenameUnitForm from './RenameUnitForm'
 
 type Unit = {
   id: string
@@ -218,6 +219,7 @@ function Products({ canManage }: { canManage: boolean }) {
   const [editingUnit, setEditingUnit] = useState<string | null>(null)
   const [editingBarcodes, setEditingBarcodes] = useState<string | null>(null)
   const [addingUnit, setAddingUnit] = useState<string | null>(null)
+  const [renamingUnit, setRenamingUnit] = useState<string | null>(null)
 
   const [sku, setSku] = useState('')
   const [name, setName] = useState('')
@@ -551,6 +553,9 @@ function Products({ canManage }: { canManage: boolean }) {
                           <button className="px-2 py-1 text-xs" onClick={() => setEditingBarcodes(unit.id)}>
                             Barcode
                           </button>
+                          <button className="px-2 py-1 text-xs" onClick={() => setRenamingUnit(unit.id)}>
+                            Ubah nama
+                          </button>
                         </>
                       )}
                     </span>
@@ -570,6 +575,14 @@ function Products({ canManage }: { canManage: boolean }) {
                       barcodes={unit.barcodes}
                       onChanged={() => void load()}
                       onClose={() => setEditingBarcodes(null)}
+                    />
+                  )}
+                                    {renamingUnit === unit.id && (
+                    <RenameUnitForm
+                      unitId={unit.id}
+                      currentName={unit.name}
+                      onSaved={() => void load()}
+                      onClose={() => setRenamingUnit(null)}
                     />
                   )}
                 </li>
