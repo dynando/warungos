@@ -71,6 +71,20 @@
       "when": 1797679475049,
       "tag": "0009_familiar_blob",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1797682739323,
+      "tag": "0010_perpetual_prima",
+      "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1797682833825,
+      "tag": "0011_purchases_protect",
+      "breakpoints": true
     }
   ]
 }

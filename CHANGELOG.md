@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-19: Purchases tables
+- Added purchases and purchase_items tables, the purchase number sequence, and triggers that refuse deleting purchases and changing or deleting purchase items.
+
 ## 2026-12-19: Suppliers page
 - Added the Pemasok page (list, add, edit, archive).
 

@@ -1,17 +1,5 @@
 import { sql } from 'drizzle-orm'
-import {
-  boolean,
-  check,
-  index,
-  jsonb,
-  numeric,
-  pgTable,
-  primaryKey,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from 'drizzle-orm/pg-core'
+import { boolean, check, date, index, jsonb, numeric, pgSequence, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core'
 
 export const roles = pgTable('roles', {
   id: uuid('id').primaryKey().defaultRandom(),
@@ -237,3 +225,56 @@ export const sessions = pgTable('sessions', {
       check('suppliers_name_not_blank', sql`length(trim(${table.name})) > 0`),
     ],
   )
+
+  export const purchaseNumberSeq = pgSequence('purchase_number_seq')
+
+export const purchases = pgTable(
+  'purchases',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // Example: PB-000001, taken from purchase_number_seq
+    number: text('number').notNull(),
+    supplierId: uuid('supplier_id').notNull().references(() => suppliers.id),
+    purchaseDate: date('purchase_date').notNull(),
+    // The supplier's own invoice number, if there is one
+    supplierInvoice: text('supplier_invoice'),
+    paymentType: text('payment_type').notNull(),
+    total: numeric('total', { precision: 14, scale: 2 }).notNull(),
+    status: text('status').notNull().default('received'),
+    note: text('note'),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('purchases_number_unique').on(table.number),
+    index('purchases_supplier_date').on(table.supplierId, table.purchaseDate),
+    check('purchases_total_not_negative', sql`${table.total} >= 0`),
+    check('purchases_payment_type_valid', sql`${table.paymentType} in ('cash','credit')`),
+    check('purchases_status_valid', sql`${table.status} in ('received','cancelled')`),
+  ],
+)
+
+export const purchaseItems = pgTable(
+  'purchase_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    purchaseId: uuid('purchase_id').notNull().references(() => purchases.id),
+    productId: uuid('product_id').notNull().references(() => products.id),
+    productUnitId: uuid('product_unit_id').notNull().references(() => productUnits.id),
+    qty: numeric('qty', { precision: 14, scale: 3 }).notNull(),
+    // Base units in one purchase unit at the time of purchase (a snapshot)
+    factor: numeric('factor', { precision: 14, scale: 3 }).notNull(),
+    // Price per purchase unit (for example per karung)
+    unitCost: numeric('unit_cost', { precision: 14, scale: 2 }).notNull(),
+    lineTotal: numeric('line_total', { precision: 14, scale: 2 }).notNull(),
+    // Cost per base unit (for example per kg)
+    costPerBase: numeric('cost_per_base', { precision: 14, scale: 4 }).notNull(),
+  },
+  (table) => [
+    index('purchase_items_purchase').on(table.purchaseId),
+    index('purchase_items_product').on(table.productId),
+    check('purchase_items_qty_positive', sql`${table.qty} > 0`),
+    check('purchase_items_factor_positive', sql`${table.factor} > 0`),
+    check('purchase_items_cost_not_negative', sql`${table.unitCost} >= 0 AND ${table.lineTotal} >= 0 AND ${table.costPerBase} >= 0`),
+  ],
+)

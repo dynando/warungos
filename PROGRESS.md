@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 4: Purchasing and suppliers |
-| Current task | 4.2a Purchases and purchase items tables |
-| Last completed | 4.1 Suppliers (table, API, page) |
+| Current task | 4.2b Receive a purchase API |
+| Last completed | 4.2a Purchases and purchase items tables |
 | Status | In progress |
-| Next task | 4.2b Receive a purchase API; 4.2c purchase screen; 4.3 supplier payables |
+| Next task | 4.2c Purchase screen; 4.3 supplier payables |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -58,12 +58,13 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Suppliers table: blank name and a duplicate name in any letter case are refused (nothing left behind); a valid supplier is saved.
 - Suppliers API: add, duplicate refused, blank refused, clear phone, change note, rename to a used name refused, archive and restore, unknown id 404, cashier refused; audit shows 1 create and 4 updates.
 - Suppliers page: build passes and the 7 browser steps passed.
+- Purchases tables: payment type outside cash/credit refused; deleting a purchase refused (trigger) and the whole statement rolled back; quantity 0 on an item refused; items cannot be updated or deleted; sequence `purchase_number_seq` works.
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.
 
 ## Before the store trial
-- Clear test data (products, stock movements, audit rows) with the `postgres` admin account, because stock movements are append-only for `warungos_app`.
+- Clear test data (products, stock movements, audit rows, and the test purchase PB-TEST, which the triggers protect, so the admin account must disable the trigger first) with the `postgres` admin account, because stock movements are append-only for `warungos_app`.
 
 ## Known errors
 None.
