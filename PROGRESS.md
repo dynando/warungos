@@ -4,18 +4,18 @@
 
 | Item | Status |
 |---|---|
-| Current phase | Phase 4: Purchasing and suppliers |
-| Current task | 4.3a Supplier payables tables |
-| Last completed | 4.2 Purchases and receiving (tables, API, screen) |
+| Current phase | Phase 5: Point of sale (cashier) |
+| Current task | 5.1a Cash shifts table |
+| Last completed | 4.3 Supplier payables (tables, API, screens): Phase 4 complete |
 | Status | In progress |
-| Next task | 4.3b Payables API (credit purchases, payments); 4.3c Payables screen; then Phase 5 (POS) |
+| Next task | 5.1b Shifts API and screen; 5.2 Customers; 5.3 Sales tables; 5.4 Checkout API; 5.5 Cashier screen; 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost).
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables.
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -62,6 +62,9 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Purchase API: a two-product cash purchase gives PB-000002, total 2420000.00, cost per kg 17200 (Gula) and 14000 (Beras); a 25 kg sack bought for 440000 gives 17600 per kg; credit, unknown supplier, fractional quantity on a whole-number product, changed size on a base unit, and a future date are refused; a failing second line leaves nothing saved; list and detail work. Database after the tests: Gula 280 kg (average 17194.8052), Beras 50 kg (14000.0000), Indomie unchanged, 3 purchase movements.
 - Purchase screen: build passes and the 8 browser steps passed.
 - Note: stock gained through a stock count is valued at the current average cost (Indomie: 0). For the real store, enter starting stock with its cost as opening stock.
+- Payables tables: zero amounts, an invalid payment method, changing or deleting payments, changing the payable amount, and deleting payables are all refused; changing only the due date works; nothing is left behind.
+- Credit purchases and payables API: credit purchase PB-000005 (1.760.000) creates a payable; partial payment gives outstanding 1.260.000 (partial); overpayment, more than 2 decimals, and paying a settled payable are refused; the final payment gives paid; due date can be changed but not before the purchase date; a past due date shows overdue; a failing second line saves nothing. Database: Gula 430 kg (average 17312.8964), Beras 150 kg (13866.6667); 7 purchases, 3 payables, 2 payments; audit counts match.
+- Payables screen and the credit option in the purchase form: build passes and the 8 browser steps passed.
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.

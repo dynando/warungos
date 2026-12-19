@@ -50,10 +50,10 @@ Movement types: opening, purchase, sale, return, adjustment, damaged, expired, o
 | Table | Key columns |
 |---|---|
 | customers | name, phone, price_tier_id (default: Eceran). Wholesale and regular customers use Grosir |
-| cash_shifts | user_id, opened_at, closed_at, opening_cash, counted_cash |
-| sales | number (unique), request_id (unique), business_date, user_id, shift_id, customer_id, total, status |
-| sale_items | sale_id, product_id, name_snapshot, unit_snapshot, factor, qty, price, cost_snapshot, discount |
-| payments | sale_id, method (cash, qris), amount |
+| cash_shifts | user_id, opened_at, closed_at, opening_cash, expected_cash, counted_cash, note. One open shift per user; a closed shift cannot change; no delete |
+| sales | number (unique, TR-000001), request_id (unique), business_date, user_id, shift_id, customer_id (optional, required for kasbon), total, status (completed, cancelled), cancel reason, cancelled by and when |
+| sale_items | sale_id, product_id, product_unit_id, name_snapshot, unit_snapshot, factor, qty, base_qty, price, line_total, cost_snapshot (cost per base unit). No discount in the first trial; it can be added later |
+| payments | sale_id, method (cash, qris), amount (the part applied to the sale), tendered (cash given, cash only) |
 | sales_returns / sales_return_items | sale_id, sale_item_id, qty, refund |
 | customer_receivables | sale_id, customer_id, amount, due_date, status |
 | receivable_payments | receivable_id, amount > 0, method |
@@ -91,6 +91,11 @@ The owner can only read them (Row Level Security). Only the upload function writ
 15. Purchases are never edited or deleted. `purchase_items` cannot be updated or deleted and `purchases` cannot be deleted (database triggers). A mistake is fixed by cancelling the purchase, which writes reversal movements (a later task). Purchase numbers come from a database sequence.
 16. Credit purchases (`payment_type` credit) create one supplier payable for the purchase total, with an optional due date. Until task 4.3b only cash purchases can be saved.
 17. Payables. Paid = sum of the payable's payments; outstanding = amount - paid; status is derived (unpaid, partial, paid), never stored, so it cannot disagree with the payments. A payment cannot exceed the outstanding amount (checked in the API with the payable row locked). Payments are append-only; a mistaken payment is corrected by a later task with a reversal. The payable amount and purchase cannot change (database trigger); only the due date can. Buying on credit moves no cash; paying a payable is cash going out (recorded in Phase 6).
+18. Checkout. One transaction: the sale is saved with a client-generated `request_id` (a repeated id returns the existing sale), products are locked in a fixed order, each line price is looked up by (unit, customer's tier) with the Eceran fallback and then copied into `sale_items`, `cost_snapshot` is the product's average cost per base unit at that moment, stock is reduced with a `sale` movement per line, payments are saved, and an audit row is written. Selling more than the recorded stock is allowed (stock can go below 0) and the screen shows a warning.
+19. Payments and kasbon. Payments (cash, QRIS entered manually) plus the kasbon part must equal the sale total. A kasbon part needs a customer and creates a customer receivable. Cash change is not stored as a payment: `payments.amount` is only the part applied to the sale and `tendered` keeps the cash given.
+20. Shifts. A cashier must have an open shift to sell. Opening records the starting cash; closing records the counted cash and the expected cash (starting cash + cash payments of the shift - cash refunds), so the difference is visible. One open shift per user. A closed shift cannot change.
+21. Cancelling a sale is done by the owner only (permission `sales.cancel`), with a reason. It never deletes: the sale becomes `cancelled`, stock returns through `reversal` movements at the cost snapshot, and its payments and receivable are reversed by new records. Sales and their items and payments are never edited or deleted (database triggers).
+22. Receipts. The receipt is shown on screen and printed with the browser's print function. Printer-specific output is a later task.
 
 ## Indexes (initial)
 product_barcodes(barcode), product_unit_prices(product_unit_id, price_tier_id), products(name), sales(business_date), sale_items(sale_id), inventory_movements(product_id, created_at), sync_outbox(status, next_attempt_at).

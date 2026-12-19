@@ -9,6 +9,7 @@ import Stock from './pages/Stock'
 import LowStock from './pages/LowStock'
 import Suppliers from './pages/Suppliers'
 import Purchases from './pages/Purchases'
+import Payables from './pages/Payables'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -66,6 +67,7 @@ function App() {
             {user.permissions.includes('products.manage') && <Route path="/stok" element={<Stock />} />}
             {user.permissions.includes('products.manage') && <Route path="/pemasok" element={<Suppliers />} />}
             {user.permissions.includes('products.manage') && <Route path="/pembelian" element={<Purchases />} />}
+            {user.permissions.includes('products.manage') && <Route path="/hutang" element={<Payables />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

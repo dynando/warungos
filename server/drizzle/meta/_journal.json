@@ -99,6 +99,20 @@
       "when": 1797689434323,
       "tag": "0013_payables_protect",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1797691515759,
+      "tag": "0014_mean_blizzard",
+      "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1797691559310,
+      "tag": "0015_cash_shifts_protect",
+      "breakpoints": true
     }
   ]
 }

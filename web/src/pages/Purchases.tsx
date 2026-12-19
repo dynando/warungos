@@ -50,6 +50,8 @@ function Purchases() {
   const [supplierId, setSupplierId] = useState('')
   const [date, setDate] = useState(today())
   const [invoice, setInvoice] = useState('')
+  const [paymentType, setPaymentType] = useState<'cash' | 'credit'>('cash')
+  const [dueDate, setDueDate] = useState('')
   const [note, setNote] = useState('')
   const [lines, setLines] = useState<Line[]>([emptyLine])
   const [error, setError] = useState('')
@@ -124,9 +126,10 @@ function Purchases() {
     setError('')
     setMessage('')
     const supplierName = suppliers.find((s) => s.id === supplierId)?.name ?? ''
+    const kind = paymentType === 'credit' ? 'tempo (hutang)' : 'tunai'
     if (
       !window.confirm(
-        `Simpan pembelian dari ${supplierName} senilai ${rupiah.format(total)}? Setelah disimpan, pembelian tidak bisa diedit atau dihapus.`,
+        `Simpan pembelian ${kind} dari ${supplierName} senilai ${rupiah.format(total)}? Setelah disimpan, pembelian tidak bisa diedit atau dihapus.`,
       )
     ) {
       return
@@ -139,7 +142,8 @@ function Purchases() {
         body: JSON.stringify({
           supplierId,
           purchaseDate: date,
-          paymentType: 'cash',
+          paymentType,
+          ...(paymentType === 'credit' && dueDate ? { dueDate } : {}),
           ...(invoice.trim() ? { supplierInvoice: invoice.trim() } : {}),
           ...(note.trim() ? { note: note.trim() } : {}),
           items: lines.map((line) => {
@@ -160,10 +164,15 @@ function Purchases() {
         setError(data.message ?? 'Gagal menyimpan')
         return
       }
-      setMessage(`Pembelian ${data.number} tersimpan, total ${rupiah.format(Number(data.total))}`)
+      setMessage(
+        `Pembelian ${data.number} tersimpan, total ${rupiah.format(Number(data.total))}` +
+          (paymentType === 'credit' ? '. Hutangnya ada di halaman Hutang.' : ''),
+      )
       setLines([emptyLine])
       setInvoice('')
       setNote('')
+      setDueDate('')
+      setPaymentType('cash')
       await load()
     } catch {
       setError('Server tidak dapat dihubungi')
@@ -221,6 +230,19 @@ function Purchases() {
             Nomor faktur pemasok (boleh kosong)
             <input className="mt-1 block w-full" value={invoice} onChange={(e) => setInvoice(e.target.value)} maxLength={50} />
           </label>
+          <label className="block text-sm font-medium">
+            Pembayaran
+            <select className="mt-1 block w-full" value={paymentType} onChange={(e) => setPaymentType(e.target.value === 'credit' ? 'credit' : 'cash')}>
+              <option value="cash">Tunai (dibayar sekarang)</option>
+              <option value="credit">Tempo (hutang, dibayar nanti)</option>
+            </select>
+          </label>
+          {paymentType === 'credit' && (
+            <label className="block text-sm font-medium">
+              Jatuh tempo (boleh kosong)
+              <input className="mt-1 block w-full" type="date" min={date} value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+            </label>
+          )}
         </div>
 
         <div className="space-y-3">
@@ -301,7 +323,6 @@ function Purchases() {
           <input className="mt-1 block w-full" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
         </label>
 
-        <p className="text-muted text-sm">Pembayaran: tunai. Pembelian tempo (hutang pemasok) menyusul.</p>
         <p className="text-lg">
           Total: <strong>{rupiah.format(total)}</strong>
         </p>
@@ -334,6 +355,7 @@ function Purchases() {
                     <p className="text-muted text-sm">
                       {purchase.purchaseDate}
                       {purchase.supplierInvoice && ` · Faktur ${purchase.supplierInvoice}`}
+                      {purchase.paymentType === 'credit' && ' · tempo'}
                       {purchase.status !== 'received' && ' · dibatalkan'}
                     </p>
                   </div>

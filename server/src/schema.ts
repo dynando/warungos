@@ -315,3 +315,32 @@ export const payablePayments = pgTable(
     check('payable_payments_method_valid', sql`${table.method} in ('cash','transfer')`),
   ],
 )
+
+export const cashShifts = pgTable(
+  'cash_shifts',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    openedAt: timestamp('opened_at', { withTimezone: true }).notNull().defaultNow(),
+    // Empty while the shift is still open
+    closedAt: timestamp('closed_at', { withTimezone: true }),
+    openingCash: numeric('opening_cash', { precision: 14, scale: 2 }).notNull(),
+    // Filled when the shift is closed
+    expectedCash: numeric('expected_cash', { precision: 14, scale: 2 }),
+    countedCash: numeric('counted_cash', { precision: 14, scale: 2 }),
+    note: text('note'),
+  },
+  (t) => [
+    // One open shift per user
+    uniqueIndex('cash_shifts_one_open_per_user')
+      .on(t.userId)
+      .where(sql`${t.closedAt} is null`),
+    check('cash_shifts_opening_nonneg', sql`${t.openingCash} >= 0`),
+    check('cash_shifts_counted_nonneg', sql`${t.countedCash} is null or ${t.countedCash} >= 0`),
+    check(
+      'cash_shifts_closed_complete',
+      sql`(${t.closedAt} is null and ${t.countedCash} is null and ${t.expectedCash} is null)
+        or (${t.closedAt} is not null and ${t.countedCash} is not null and ${t.expectedCash} is not null)`,
+    ),
+  ],
+)

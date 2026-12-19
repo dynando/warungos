@@ -28,6 +28,10 @@ All entries approved 2026-12-17 unless marked otherwise.
 | 22 | A purchase is saved and received in one step, with no draft state | Matches how a small store receives goods, and keeps stock and cost correct in one transaction |
 | 23 | Purchase numbers come from a database sequence; purchases and their items are protected by triggers (no delete, items cannot change) | Gap-free numbering is not needed, but unique numbers without races are; purchase history stays trustworthy |
 | 24 | A payable's paid amount and status are derived from its payments, not stored. Payments are append-only | The status can never disagree with the payments, and payment history cannot be edited |
+| 25 | No discounts in the first store trial. A discount column can be added later with a default of 0 | A simpler checkout and simpler profit figures while the basics are proven |
+| 26 | Receipts are shown on screen and printed with the browser's print function; no printer-specific code yet | Works with any printer, and the printer can be chosen later |
+| 27 | A shift must be open before selling. Closing records counted and expected cash | Cash differences are visible per cashier and per shift |
+| 28 | Only the owner can cancel a completed sale (new permission `sales.cancel`), with a reason; cancellation creates reversal records and never deletes | Cashiers cannot hide a sale, and the history stays trustworthy |
 
 ## Pending
 - Owner dashboard hosting. Vercel's free plan is non-commercial only; Cloudflare Pages is a candidate whose business-use terms are not yet checked.

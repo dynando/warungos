@@ -35,7 +35,7 @@ Legend: [x] done, [ ] not started
 - [x] Suppliers
 - [x] Purchases and receiving
 - [x] Moving weighted average cost
-- [ ] Supplier payables
+- [x] Supplier payables
 
 ## Phase 5: POS
 - [ ] Cart, product search, barcode scanner

@@ -1,5 +1,14 @@
 # WarungOS: Changelog
 
+## 2026-12-19: Payables screen
+- Added the Hutang page (open payables, pay in parts, change due date, payment history, overdue flag) and the Tunai/Tempo choice in the purchase form.
+
+## 2026-12-19: Payables API and credit purchases
+- Credit purchases now save and create a supplier payable. Added /api/payables (list, detail, payments, due date) with row locking, overpayment refusal and audit log.
+
+## 2026-12-19: Payables tables
+- Added supplier_payables and payable_payments with triggers (payments append-only, payables not deletable, amount fixed).
+
 ## 2026-12-19: Purchase screen
 - Added the Pembelian page: new cash purchase with several lines, editable sack size per line, previews, and the purchase history with details.
 

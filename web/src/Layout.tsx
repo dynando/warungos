@@ -46,6 +46,11 @@ function Layout({ user, onLogout, children }: Props) {
               Pembelian
             </NavLink>
           )}
+           {user.permissions.includes('products.manage') && (
+            <NavLink to="/hutang" className={linkClass}>
+              Hutang
+            </NavLink>
+          )}
           {user.permissions.includes('users.manage') && (
             <NavLink to="/pengguna" className={linkClass}>
               Pengguna
