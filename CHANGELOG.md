@@ -1,5 +1,11 @@
 # WarungOS: Changelog
 
+## 2026-12-19: Purchase screen
+- Added the Pembelian page: new cash purchase with several lines, editable sack size per line, previews, and the purchase history with details.
+
+## 2026-12-19: Purchase API
+- Added POST /api/purchases (one transaction: stock, moving average cost, purchase movements, audit log), GET /api/purchases and GET /api/purchases/:id. Credit purchases are refused until supplier payables exist.
+
 ## 2026-12-19: Purchases tables
 - Added purchases and purchase_items tables, the purchase number sequence, and triggers that refuse deleting purchases and changing or deleting purchase items.
 

@@ -27,6 +27,7 @@ All entries approved 2026-12-17 unless marked otherwise.
 | 21 | Opening stock is entered with a cost and updates the average cost. Adjustments, damaged and expired goods use the current average cost. For now stock actions need the `products.manage` permission (owner); a separate permission can be split out later | Simple first version, correct costs |
 | 22 | A purchase is saved and received in one step, with no draft state | Matches how a small store receives goods, and keeps stock and cost correct in one transaction |
 | 23 | Purchase numbers come from a database sequence; purchases and their items are protected by triggers (no delete, items cannot change) | Gap-free numbering is not needed, but unique numbers without races are; purchase history stays trustworthy |
+| 24 | A payable's paid amount and status are derived from its payments, not stored. Payments are append-only | The status can never disagree with the payments, and payment history cannot be edited |
 
 ## Pending
 - Owner dashboard hosting. Vercel's free plan is non-commercial only; Cloudflare Pages is a candidate whose business-use terms are not yet checked.

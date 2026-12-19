@@ -33,8 +33,8 @@ Legend: [x] done, [ ] not started
 
 ## Phase 4: Purchasing and suppliers
 - [x] Suppliers
-- [ ] Purchases and receiving
-- [ ] Moving weighted average cost
+- [x] Purchases and receiving
+- [x] Moving weighted average cost
 - [ ] Supplier payables
 
 ## Phase 5: POS

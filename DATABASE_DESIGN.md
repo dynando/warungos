@@ -43,8 +43,8 @@ Movement types: opening, purchase, sale, return, adjustment, damaged, expired, o
 | suppliers | name (unique, any letter case), phone, note, is_active |
 | purchases | number (unique, PB-000001), supplier_id, purchase_date, supplier_invoice, payment_type (cash, credit), total, status (received, cancelled), note, user_id |
 | purchase_items | purchase_id, product_id, product_unit_id, qty, factor (editable per line, see rule 9), unit_cost (per purchase unit), line_total, cost_per_base |
-| supplier_payables | purchase_id, amount, due_date, status |
-| payable_payments | payable_id, amount > 0, method |
+| supplier_payables | purchase_id (unique), supplier_id, amount, due_date (optional). The paid amount and the status (unpaid, partial, paid) are derived from the payments, not stored |
+| payable_payments | payable_id, amount > 0, method (cash, transfer), paid_date, note, user_id. Append-only |
 
 ### Sales
 | Table | Key columns |
@@ -89,7 +89,8 @@ The owner can only read them (Row Level Security). Only the upload function writ
 13. Stock movements. `inventory_movements.qty` is signed and always in the base unit; `unit_cost` is the cost per base unit at that moment. Rows are append-only (a database trigger refuses update, delete and truncate). Opening stock carries an entered cost and updates the average by rule 3. Positive adjustments, negative adjustments, damaged and expired use the current average cost and never change it. A correction is a new movement, never an edit.
 14. Receiving a purchase. A purchase is saved and received in one step (no draft). In one transaction: each product row is locked (in a fixed order), the base quantity is `qty x factor`, the cost per base unit is `unit_cost / factor` rounded to 4 decimals, the average cost is updated by rule 3, one `purchase` movement is written per line (ref_type `purchase`, ref_id the purchase), and `stock_qty` is updated. `line_total = round(qty x unit_cost, 2)` and `total` is the sum of the line totals.
 15. Purchases are never edited or deleted. `purchase_items` cannot be updated or deleted and `purchases` cannot be deleted (database triggers). A mistake is fixed by cancelling the purchase, which writes reversal movements (a later task). Purchase numbers come from a database sequence.
-16. Credit purchases (`payment_type` credit) create a supplier payable (task 4.3). Until then only cash purchases can be saved.
+16. Credit purchases (`payment_type` credit) create one supplier payable for the purchase total, with an optional due date. Until task 4.3b only cash purchases can be saved.
+17. Payables. Paid = sum of the payable's payments; outstanding = amount - paid; status is derived (unpaid, partial, paid), never stored, so it cannot disagree with the payments. A payment cannot exceed the outstanding amount (checked in the API with the payable row locked). Payments are append-only; a mistaken payment is corrected by a later task with a reversal. The payable amount and purchase cannot change (database trigger); only the due date can. Buying on credit moves no cash; paying a payable is cash going out (recorded in Phase 6).
 
 ## Indexes (initial)
 product_barcodes(barcode), product_unit_prices(product_unit_id, price_tier_id), products(name), sales(business_date), sale_items(sale_id), inventory_movements(product_id, created_at), sync_outbox(status, next_attempt_at).
