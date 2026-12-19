@@ -278,3 +278,40 @@ export const purchaseItems = pgTable(
     check('purchase_items_cost_not_negative', sql`${table.unitCost} >= 0 AND ${table.lineTotal} >= 0 AND ${table.costPerBase} >= 0`),
   ],
 )
+
+export const supplierPayables = pgTable(
+  'supplier_payables',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    purchaseId: uuid('purchase_id').notNull().references(() => purchases.id),
+    supplierId: uuid('supplier_id').notNull().references(() => suppliers.id),
+    // The amount owed (the purchase total). The paid amount and status come from the payments
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    dueDate: date('due_date'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    uniqueIndex('supplier_payables_purchase_unique').on(table.purchaseId),
+    index('supplier_payables_supplier').on(table.supplierId),
+    check('supplier_payables_amount_positive', sql`${table.amount} > 0`),
+  ],
+)
+
+export const payablePayments = pgTable(
+  'payable_payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    payableId: uuid('payable_id').notNull().references(() => supplierPayables.id),
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    method: text('method').notNull(),
+    paidDate: date('paid_date').notNull(),
+    note: text('note'),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index('payable_payments_payable').on(table.payableId),
+    check('payable_payments_amount_positive', sql`${table.amount} > 0`),
+    check('payable_payments_method_valid', sql`${table.method} in ('cash','transfer')`),
+  ],
+)

@@ -85,6 +85,20 @@
       "when": 1797682833825,
       "tag": "0011_purchases_protect",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1797689360082,
+      "tag": "0012_military_chamber",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1797689434323,
+      "tag": "0013_payables_protect",
+      "breakpoints": true
     }
   ]
 }
