@@ -26,8 +26,10 @@ Legend: [x] done, [ ] not started
 ## Phase 3: Products and inventory
 - [x] Categories, products, barcodes
 - [x] Unit conversion (units, price tiers, add-unit; renaming a unit still to do)
-- [ ] Stock movements and adjustments (API done in 3.3a/3.3b; stock page 3.3c in progress)
-- [ ] Low-stock alerts and stock count
+- [x] Stock movements and adjustments (API and stock page)
+- [x] Low-stock page
+- [ ] Stock count (opname)
+- [ ] Rename a unit
 
 ## Phase 4: Purchasing and suppliers
 - [ ] Suppliers

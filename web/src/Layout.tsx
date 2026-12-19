@@ -26,6 +26,9 @@ function Layout({ user, onLogout, children }: Props) {
               <NavLink to="/kategori" className={linkClass}>
                 Kategori
               </NavLink>
+              <NavLink to="/stok-menipis" className={linkClass}>
+                Stok menipis
+              </NavLink>
             </>
           )}
           {user.permissions.includes('products.manage') && (

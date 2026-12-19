@@ -1,5 +1,11 @@
 # WarungOS: Changelog
 
+## 2026-12-19: Low-stock page
+- Added the Stok menipis page (active products below their minimum, largest shortage first).
+
+## 2026-12-19: Stock page
+- Added the Stok page for the owner: opening stock, adjustments, damaged, expired, and the last 100 movements.
+
 ## 2026-12-19: Stock API
 - Added POST /api/products/:id/stock (opening stock, adjustment, damaged, expired) and GET /api/products/:id/movements.
 - Stock and average cost change in one transaction with the product row locked; audit log written.

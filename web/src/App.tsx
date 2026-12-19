@@ -6,6 +6,7 @@ import Login, { type User } from './Login'
 import Categories from './pages/Categories'
 import Products from './pages/Products'
 import Stock from './pages/Stock'
+import LowStock from './pages/LowStock'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -57,6 +58,7 @@ function App() {
                 path="/kategori"
                 element={<Categories canManage={user.permissions.includes('products.manage')} />}
               />
+              <Route path="/stok-menipis" element={<LowStock />} />
             </>
              )}
             {user.permissions.includes('products.manage') && <Route path="/stok" element={<Stock />} />}

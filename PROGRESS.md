@@ -5,17 +5,17 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 3: Products and inventory |
-| Current task | 3.3c Stock page (fill stock, adjustments, movement history) |
-| Last completed | 3.3b Stock API (opening stock, adjustments, movements list) |
+| Current task | None (waiting for the next choice: rename a unit, or stock count) |
+| Last completed | 3.4 Low-stock page (after 3.3c stock page) |
 | Status | In progress |
-| Next task | Low-stock list, rename a unit, stock count (opname); then Phase 4 |
+| Next task | Rename a unit, stock count (opname); then Phase 4 |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API.
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page.
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -48,7 +48,9 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Add-unit API: karung for Beras and jeriken for Minyak saved; duplicate name in any letter case, factor 1, and a fractional factor on a whole-number product are refused.
 - Inventory movements table: quantity 0 is refused, update is refused (append-only), nothing is left behind.
 - Stock API on Gula: opening 2 karung at 850000 gives 100 kg (average 17000); opening 10 kg at 18000 gives 110 kg (average 17090.9091); damaged 3 kg gives 107; damaged 500 kg is refused ("Stok tidak cukup"); adjustment without a note is refused; adjustment -2 with a note gives 105. The movements list shows 4 rows and the database shows stock 105.000, average 17090.9091.
-- Decimal quantity on a whole-number product (Indomie 0.5): the re-run with the corrected test setup is not yet confirmed.
+- Decimal quantity on a whole-number product (Indomie 0.5): refused in the Stock page (browser step 6).
+- Stock page (owner only), 7 browser steps passed: menu only for owner, Gula shows 105 kg and 4 history rows, insufficient stock refused, note required for adjustments, opening stock with cost works, whole-number rule, cashier cannot open /stok.
+- Low-stock page: build passes and the 6 browser steps passed (appears and disappears when the minimum changes, archived products hidden, cashier can see it).
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.
