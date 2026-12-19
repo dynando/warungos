@@ -6,6 +6,7 @@ import { userRoutes } from './users.ts'
 import { categoryRoutes } from './categories.ts'
 import { productRoutes } from './products.ts'
 import { stockRoutes } from './stock.ts' 
+import { unitRoutes } from './units.ts'   
 
 const app = Fastify({ logger: true })
 
@@ -15,6 +16,7 @@ await app.register(userRoutes)
 await app.register(categoryRoutes)
 await app.register(productRoutes)
 await app.register(stockRoutes)
+await app.register(unitRoutes) 
 
 app.get('/api/health', async () => {
   return { status: 'ok', service: 'warungos-api' }
