@@ -32,7 +32,7 @@ Legend: [x] done, [ ] not started
 - [x] Rename a unit
 
 ## Phase 4: Purchasing and suppliers
-- [ ] Suppliers
+- [x] Suppliers
 - [ ] Purchases and receiving
 - [ ] Moving weighted average cost
 - [ ] Supplier payables

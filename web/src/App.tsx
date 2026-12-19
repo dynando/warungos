@@ -7,6 +7,7 @@ import Categories from './pages/Categories'
 import Products from './pages/Products'
 import Stock from './pages/Stock'
 import LowStock from './pages/LowStock'
+import Suppliers from './pages/Suppliers'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -62,6 +63,7 @@ function App() {
             </>
              )}
             {user.permissions.includes('products.manage') && <Route path="/stok" element={<Stock />} />}
+            {user.permissions.includes('products.manage') && <Route path="/pemasok" element={<Suppliers />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

@@ -1,5 +1,14 @@
 # WarungOS: Changelog
 
+## 2026-12-19: Suppliers page
+- Added the Pemasok page (list, add, edit, archive).
+
+## 2026-12-19: Suppliers API
+- Added GET, POST and PATCH /api/suppliers with audit log (owner only).
+
+## 2026-12-19: Suppliers table
+- Added the suppliers table (unique name in any letter case, blank names refused).
+
 ## 2026-12-19: Stock count screen
 - Added the Hitung fisik (stok opname) form to the Stok page, with a difference preview and confirmation.
 

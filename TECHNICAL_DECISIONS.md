@@ -25,6 +25,8 @@ All entries approved 2026-12-17 unless marked otherwise.
 | 19 | Decimal quantities only for products flagged `allow_decimal_qty`; sales by amount (Rp5.000) store the exact amount paid | Weighed goods work, and totals are not off by rounding |
 | 20 | Stock changes only through `inventory_movements` (signed quantity in the base unit, cost snapshot, append-only by database trigger). `products.stock_qty` is updated in the same transaction with the product row locked | A full, tamper-resistant stock history and no lost updates |
 | 21 | Opening stock is entered with a cost and updates the average cost. Adjustments, damaged and expired goods use the current average cost. For now stock actions need the `products.manage` permission (owner); a separate permission can be split out later | Simple first version, correct costs |
+| 22 | A purchase is saved and received in one step, with no draft state | Matches how a small store receives goods, and keeps stock and cost correct in one transaction |
+| 23 | Purchase numbers come from a database sequence; purchases and their items are protected by triggers (no delete, items cannot change) | Gap-free numbering is not needed, but unique numbers without races are; purchase history stays trustworthy |
 
 ## Pending
 - Owner dashboard hosting. Vercel's free plan is non-commercial only; Cloudflare Pages is a candidate whose business-use terms are not yet checked.

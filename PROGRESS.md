@@ -5,17 +5,17 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 4: Purchasing and suppliers |
-| Current task | 4.1a Suppliers table |
-| Last completed | 3.6 Stock count (opname): Phase 3 complete |
+| Current task | 4.2a Purchases and purchase items tables |
+| Last completed | 4.1 Suppliers (table, API, page) |
 | Status | In progress |
-| Next task | 4.1b Suppliers API and page; then purchases and receiving |
+| Next task | 4.2b Receive a purchase API; 4.2c purchase screen; 4.3 supplier payables |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname).
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page).
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -55,6 +55,9 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Rename unit screen: build passes and the 7 browser steps passed.
 - Stock count API on Gula and Indomie: 3 karung gives -5 (stock 150); repeating it changes nothing; 3 karung + 7 kg gives +7 (stock 157); negative count, fractional count on a whole-number product, and a unit of another product are refused; 2 dus + 3 bungkus gives 83 on Indomie. Average cost is unchanged by counts.
 - Stock count screen: build passes and the browser steps passed (preview, no difference, confirm, cancel, whole-number rule, required field).
+- Suppliers table: blank name and a duplicate name in any letter case are refused (nothing left behind); a valid supplier is saved.
+- Suppliers API: add, duplicate refused, blank refused, clear phone, change note, rename to a used name refused, archive and restore, unknown id 404, cashier refused; audit shows 1 create and 4 updates.
+- Suppliers page: build passes and the 7 browser steps passed.
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.
