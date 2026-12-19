@@ -28,7 +28,7 @@ Legend: [x] done, [ ] not started
 - [x] Unit conversion (units, price tiers, add unit, rename unit)
 - [x] Stock movements and adjustments (API and stock page)
 - [x] Low-stock page
-- [ ] Stock count (opname)
+- [x] Stock count (opname)
 - [x] Rename a unit
 
 ## Phase 4: Purchasing and suppliers

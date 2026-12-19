@@ -4,18 +4,18 @@
 
 | Item | Status |
 |---|---|
-| Current phase | Phase 3: Products and inventory |
-| Current task | 3.6a Stock count (opname) API |
-| Last completed | 3.5 Rename a unit (API and screen) |
+| Current phase | Phase 4: Purchasing and suppliers |
+| Current task | 4.1a Suppliers table |
+| Last completed | 3.6 Stock count (opname): Phase 3 complete |
 | Status | In progress |
-| Next task | 3.6b Stock count screen; then Phase 4 (suppliers, purchases) |
+| Next task | 4.1b Suppliers API and page; then purchases and receiving |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit.
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname).
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -53,6 +53,8 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Low-stock page: build passes and the 6 browser steps passed (appears and disappears when the minimum changes, archived products hidden, cashier can see it).
 - Rename unit API: base unit rename also updates the product's base unit name; case-only rename works; a name used by another unit (any letter case) is refused; empty name and unknown id are refused; unit factors are unchanged; 2 `unit.rename` audit rows with old and new names.
 - Rename unit screen: build passes and the 7 browser steps passed.
+- Stock count API on Gula and Indomie: 3 karung gives -5 (stock 150); repeating it changes nothing; 3 karung + 7 kg gives +7 (stock 157); negative count, fractional count on a whole-number product, and a unit of another product are refused; 2 dus + 3 bungkus gives 83 on Indomie. Average cost is unchanged by counts.
+- Stock count screen: build passes and the browser steps passed (preview, no difference, confirm, cancel, whole-number rule, required field).
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.

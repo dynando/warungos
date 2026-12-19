@@ -1,5 +1,11 @@
 # WarungOS: Changelog
 
+## 2026-12-19: Stock count screen
+- Added the Hitung fisik (stok opname) form to the Stok page, with a difference preview and confirmation.
+
+## 2026-12-19: Stock count API
+- Added POST /api/products/:id/stock-count (several units per count, one opname movement for the difference, audit log).
+
 ## 2026-12-19: Rename unit screen
 - Added the Ubah nama button and form for units on the Products page.
 

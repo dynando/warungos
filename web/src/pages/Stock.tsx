@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import StockCountForm from './StockCountForm'
 
 type Unit = { id: string; name: string; factor: string; isBase: boolean }
 type Product = {
@@ -191,6 +192,14 @@ function Stock() {
               {busy ? 'Menyimpan...' : 'Simpan'}
             </button>
           </form>
+          <StockCountForm
+            key={product.id}
+            product={product}
+            onSaved={() => {
+              void loadProducts()
+              void loadMovements(product.id)
+            }}
+          />
 
           <section>
             <h2 className="mb-2 text-lg font-semibold">Riwayat (100 terakhir)</h2>

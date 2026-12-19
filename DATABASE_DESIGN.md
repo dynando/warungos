@@ -40,7 +40,7 @@ Movement types: opening, purchase, sale, return, adjustment, damaged, expired, o
 ### Purchasing
 | Table | Key columns |
 |---|---|
-| suppliers | name, phone |
+| suppliers | name (unique, any letter case), phone, note, is_active |
 | purchases | number (unique), supplier_id, total, payment_type, status |
 | purchase_items | purchase_id, product_unit_id, qty, factor (editable per line, see rule 9), unit_cost |
 | supplier_payables | purchase_id, amount, due_date, status |
