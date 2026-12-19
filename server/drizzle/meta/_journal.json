@@ -64,6 +64,13 @@
       "when": 1797570559780,
       "tag": "0008_inventory_movements_append_only",
       "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1797679475049,
+      "tag": "0009_familiar_blob",
+      "breakpoints": true
     }
   ]
 }

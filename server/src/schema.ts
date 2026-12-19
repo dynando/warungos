@@ -217,3 +217,23 @@ export const sessions = pgTable('sessions', {
       ),
     ],
   )
+
+  export const suppliers = pgTable(
+    'suppliers',
+    {
+      id: uuid('id').primaryKey().defaultRandom(),
+      name: text('name').notNull(),
+      phone: text('phone'),
+      note: text('note'),
+      isActive: boolean('is_active').notNull().default(true),
+      createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+      updatedAt: timestamp('updated_at', { withTimezone: true })
+        .notNull()
+        .defaultNow()
+        .$onUpdate(() => new Date()),
+    },
+    (table) => [
+      uniqueIndex('suppliers_name_unique').on(sql`lower(${table.name})`),
+      check('suppliers_name_not_blank', sql`length(trim(${table.name})) > 0`),
+    ],
+  )
