@@ -3,7 +3,16 @@ import type { FastifyInstance } from 'fastify'
 import { writeAudit } from './audit.ts'
 import { requirePermission } from './auth.ts'
 import { db } from './db.ts'
-import { inventoryMovements, productUnits, products, purchaseItems, purchases, suppliers, users } from './schema.ts'
+import {
+  inventoryMovements,
+  productUnits,
+  products,
+  purchaseItems,
+  purchases,
+  supplierPayables,
+  suppliers,
+  users,
+} from './schema.ts'
 
 class PurchaseError extends Error {
   status: number
@@ -43,6 +52,8 @@ const createSchema = {
       purchaseDate: { type: 'string', format: 'date' },
       supplierInvoice: { type: 'string', maxLength: 50 },
       paymentType: { type: 'string', enum: ['cash', 'credit'] },
+      // Only for credit purchases
+      dueDate: { type: 'string', format: 'date' },
       note: { type: 'string', maxLength: 200 },
       items: { type: 'array', minItems: 1, maxItems: 50, items: itemSchema },
     },
@@ -54,6 +65,7 @@ type CreateBody = {
   purchaseDate?: string
   supplierInvoice?: string
   paymentType: 'cash' | 'credit'
+  dueDate?: string
   note?: string
   items: { unitId: string; qty: number; factor?: number; unitCost: number }[]
 }
@@ -99,8 +111,11 @@ export async function purchaseRoutes(app: FastifyInstance) {
       const purchaseDate = body.purchaseDate ?? todayInJakarta()
 
       try {
-        if (body.paymentType === 'credit') {
-          throw new PurchaseError(400, 'Pembelian tempo tersedia di tahap berikutnya')
+        if (body.paymentType === 'cash' && body.dueDate) {
+          throw new PurchaseError(400, 'Jatuh tempo hanya untuk pembelian tempo')
+        }
+        if (body.dueDate && body.dueDate < purchaseDate) {
+          throw new PurchaseError(400, 'Jatuh tempo tidak boleh sebelum tanggal pembelian')
         }
         if (purchaseDate > todayInJakarta()) throw new PurchaseError(400, 'Tanggal pembelian tidak boleh di masa depan')
 
@@ -162,6 +177,9 @@ export async function purchaseRoutes(app: FastifyInstance) {
             })
           }
           if (totalCents > 99999999999999n) throw new PurchaseError(400, 'Total pembelian terlalu besar')
+          if (body.paymentType === 'credit' && totalCents <= 0n) {
+            throw new PurchaseError(400, 'Total pembelian tempo harus lebih dari 0')
+          }
 
           // Lock all products in a fixed order so two purchases cannot block each other
           const productIds = [...new Set(lines.map((line) => line.productId))]
@@ -188,6 +206,16 @@ export async function purchaseRoutes(app: FastifyInstance) {
               userId: request.userId,
             })
             .returning({ id: purchases.id, number: purchases.number, total: purchases.total })
+
+          // A credit purchase creates the amount owed to the supplier
+          if (body.paymentType === 'credit') {
+            await tx.insert(supplierPayables).values({
+              purchaseId: purchase.id,
+              supplierId: body.supplierId,
+              amount: purchase.total,
+              dueDate: body.dueDate ?? null,
+            })
+          }
 
           // Lines run one after another so the average cost builds up correctly
           for (const line of lines) {
@@ -231,12 +259,24 @@ export async function purchaseRoutes(app: FastifyInstance) {
               action: 'purchase.create',
               entity: 'purchase',
               entityId: purchase.id,
-              after: { number, supplierId: body.supplierId, total: purchase.total, lines: lines.length },
+              after: {
+                number,
+                supplierId: body.supplierId,
+                paymentType: body.paymentType,
+                total: purchase.total,
+                lines: lines.length,
+              },
             },
             tx,
           )
 
-          return { id: purchase.id, number: purchase.number, total: purchase.total, lines: lines.length }
+          return {
+            id: purchase.id,
+            number: purchase.number,
+            total: purchase.total,
+            paymentType: body.paymentType,
+            lines: lines.length,
+          }
         })
 
         return reply.code(201).send(result)
