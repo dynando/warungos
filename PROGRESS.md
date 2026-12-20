@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.5c Payment and checkout in the cashier screen (waiting for the browser check) |
-| Last completed | 5.5b Customer choice in the cashier screen |
+| Current task | 5.6a Sales history API (waiting for the tests) |
+| Last completed | 5.5 Cashier screen (search, cart, customer, payment and checkout) |
 | Status | In progress |
-| Next task | 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
+| Next task | 5.6b Receipt and history screens; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -80,6 +80,7 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Shift expected cash: closing a shift with 268500.00 of cash sales gives expected 368500.00, counted 368000.00, difference -500.00; the audit row has cashIn.
 - Cashier screen, search and cart: build passes and the 10 browser steps passed.
 - Customer choice in the cashier screen: build passes and the 7 browser steps passed.
+- Payment and checkout screen: build passes; sales TR-000010 to TR-000013 saved from the browser (cash with change, a mixed cash and kasbon sale for Bu Sari, an Aqua sale past the stock); database stock Gula 355.222, Indomie 63, Aqua -3 and a kasbon of 48000.00 all match. The double-click check and the all-QRIS step were not run in the browser (the replay by request_id is covered by the API tests).
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.

@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Sales history API
+- Added GET /api/sales (sales of one day with cashier, customer, payment methods and kasbon; a cashier sees only their own sales, the owner sees all).
+
 ## 2026-12-20: Payment and checkout in the cashier screen
 - The Kasir page can now save a sale: cash (with change), QRIS, mixed payment and kasbon, with a request id so a double click or retry cannot create two sales.
 

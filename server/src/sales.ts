@@ -1,4 +1,4 @@
-import { and, asc, eq, inArray, isNull, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, isNull, sql } from 'drizzle-orm'
 import type { FastifyInstance } from 'fastify'
 import { writeAudit } from './audit.ts'
 import { requirePermission } from './auth.ts'
@@ -115,6 +115,30 @@ function fixed(value: bigint, decimals: number) {
 
 function todayInJakarta() {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+}
+
+// The owner (products.manage) may see every sale; a cashier only their own
+async function canSeeAll(userId: string) {
+  const [me] = await db
+    .select({ id: users.id })
+    .from(users)
+    .where(
+      and(
+        eq(users.id, userId),
+        sql`exists (
+          select 1 from role_permissions rp join permissions p on p.id = rp.permission_id
+          where rp.role_id = ${users.roleId} and p.code = 'products.manage')`,
+      ),
+    )
+  return !!me
+}
+
+const listSchema = {
+  querystring: {
+    type: 'object',
+    additionalProperties: false,
+    properties: { date: { type: 'string', format: 'date' } },
+  },
 }
 
 type Warning = { productId: string; name: string; stockBefore: string; sold: string; stockAfter: string }
@@ -452,6 +476,39 @@ export default async function saleRoutes(app: FastifyInstance) {
     },
   )
 
+  // Sales of one day (today by default). A cashier sees only their own sales.
+  app.get<{ Querystring: { date?: string } }>(
+    '/api/sales',
+    { schema: listSchema, preHandler: requirePermission('pos.use') },
+    async (request) => {
+      const date = request.query.date ?? todayInJakarta()
+      const all = await canSeeAll(request.userId)
+      const rows = await db
+        .select({
+          id: sales.id,
+          number: sales.number,
+          createdAt: sales.createdAt,
+          total: sales.total,
+          status: sales.status,
+          cashier: users.username,
+          customer: customers.name,
+          methods: sql<string | null>`(select string_agg(distinct sp.method, ',' order by sp.method)
+            from sale_payments sp where sp.sale_id = ${sales.id})`,
+          kasbon: sql<string | null>`(select r.amount from customer_receivables r where r.sale_id = ${sales.id})`,
+        })
+        .from(sales)
+        .innerJoin(users, eq(users.id, sales.userId))
+        .leftJoin(customers, eq(customers.id, sales.customerId))
+        .where(and(eq(sales.businessDate, date), all ? undefined : eq(sales.userId, request.userId)))
+        .orderBy(desc(sales.createdAt))
+        .limit(200)
+      // Cancelled sales are listed but not counted in the total
+      const completed = rows.filter((r) => r.status === 'completed')
+      const totalCents = completed.reduce((sum, r) => sum + parseFixed(r.total, 2), 0n)
+      return { date, count: completed.length, total: fixed(totalCents, 2), rows }
+    },
+  )
+
   // One sale with everything for the receipt. A cashier sees only their own sales.
   app.get<{ Params: { id: string } }>(
     '/api/sales/:id',
@@ -459,14 +516,8 @@ export default async function saleRoutes(app: FastifyInstance) {
     async (request, reply) => {
       const sale = await loadSale(request.params.id)
       if (!sale) return reply.code(404).send({ error: 'Penjualan tidak ditemukan' })
-      if (sale.userId !== request.userId) {
-        const [me] = await db
-          .select({ id: users.id })
-          .from(users)
-          .where(and(eq(users.id, request.userId), sql`exists (
-            select 1 from role_permissions rp join permissions p on p.id = rp.permission_id
-            where rp.role_id = ${users.roleId} and p.code = 'products.manage')`))
-        if (!me) return reply.code(403).send({ message: 'Tidak punya izin' })
+      if (sale.userId !== request.userId && !(await canSeeAll(request.userId))) {
+        return reply.code(403).send({ message: 'Tidak punya izin' })
       }
       return sale
     },
