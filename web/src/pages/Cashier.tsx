@@ -20,8 +20,11 @@ type Product = {
   matchedUnitId: string | null
   units: Unit[]
 }
+type Customer = { id: string; name: string; tier: string; isActive: boolean }
 type Line = {
   unitId: string
+  productId: string
+  sku: string
   name: string
   unitName: string
   baseUnit: string
@@ -60,6 +63,12 @@ function Cashier() {
   const [results, setResults] = useState<Product[]>([])
   const [searchError, setSearchError] = useState('')
   const [cart, setCart] = useState<Line[]>([])
+  const [customers, setCustomers] = useState<Customer[]>([])
+  const [customerId, setCustomerId] = useState('')
+  const [tierName, setTierName] = useState('')
+  const [notice, setNotice] = useState('')
+  const cartRef = useRef<Line[]>([])
+  cartRef.current = cart
   const searchId = useRef(0)
   const inputRef = useRef<HTMLInputElement>(null)
 
@@ -70,14 +79,17 @@ function Cashier() {
       .catch(() => setShift('none'))
   }, [])
 
-  const search = useCallback(async (q: string) => {
+  const search = useCallback(async (q: string, customer: string) => {
     const id = ++searchId.current
     try {
-      const response = await fetch(`/api/pos/products?q=${encodeURIComponent(q)}`)
+      const response = await fetch(
+        `/api/pos/products?q=${encodeURIComponent(q)}${customer ? `&customerId=${customer}` : ''}`,
+      )
       if (!response.ok) throw new Error('API error')
       const data = await response.json()
       // Ignore an answer that arrives after a newer search
       if (id !== searchId.current) return null
+      setTierName(data.tier.name)
       setResults(data.products)
       setSearchError('')
       return data.products as Product[]
@@ -89,9 +101,48 @@ function Cashier() {
 
   useEffect(() => {
     if (shift !== 'open') return
-    const timer = setTimeout(() => search(query.trim()), 250)
+    const timer = setTimeout(() => search(query.trim(), customerId), 250)
     return () => clearTimeout(timer)
-  }, [query, shift, search])
+  }, [query, customerId, shift, search])
+
+  // The customers the cashier can choose from
+  useEffect(() => {
+    fetch('/api/customers')
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((list: Customer[]) => setCustomers(list.filter((c) => c.isActive)))
+      .catch(() => setSearchError('Gagal memuat daftar pelanggan'))
+  }, [])
+
+  // A different customer can mean a different price tier: refresh the prices in the cart
+  useEffect(() => {
+    const lines = cartRef.current
+    if (lines.length === 0) return
+    let cancelled = false
+    ;(async () => {
+      try {
+        const prices = new Map<string, number>()
+        for (const sku of new Set(lines.map((l) => l.sku))) {
+          const response = await fetch(
+            `/api/pos/products?q=${encodeURIComponent(sku)}${customerId ? `&customerId=${customerId}` : ''}`,
+          )
+          if (!response.ok) throw new Error('API error')
+          const data = await response.json()
+          for (const product of data.products as Product[]) {
+            for (const unit of product.units) if (unit.price !== null) prices.set(unit.id, Number(unit.price))
+          }
+        }
+        if (cancelled) return
+        const changed = cartRef.current.some((l) => prices.has(l.unitId) && prices.get(l.unitId) !== l.price)
+        setCart((current) => current.map((l) => (prices.has(l.unitId) ? { ...l, price: prices.get(l.unitId)! } : l)))
+        setNotice(changed ? 'Harga di keranjang diperbarui mengikuti pelanggan yang dipilih.' : '')
+      } catch {
+        if (!cancelled) setNotice('Gagal memperbarui harga keranjang. Periksa koneksi, lalu pilih pelanggan lagi.')
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [customerId])
 
   function addUnit(product: Product, unit: Unit) {
     if (unit.price === null) return
@@ -104,6 +155,8 @@ function Cashier() {
         ...current,
         {
           unitId: unit.id,
+          productId: product.id,
+          sku: product.sku,
           name: product.name,
           unitName: unit.name,
           baseUnit: product.baseUnit,
@@ -123,7 +176,7 @@ function Cashier() {
   async function onEnter() {
     const q = query.trim()
     if (!q) return
-    const found = await search(q)
+    const found = await search(q, customerId)
     const hit = found?.find((p) => p.matchedUnitId)
     const unit = hit?.units.find((u) => u.id === hit.matchedUnitId)
     if (hit && unit) {
@@ -156,6 +209,23 @@ function Cashier() {
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Kasir</h1>
+      <div className="border-line bg-surface flex flex-wrap items-center gap-3 rounded-xl border p-3">
+        <label className="text-sm font-medium">
+          Pelanggan{' '}
+          <select className="ml-1" value={customerId} onChange={(e) => setCustomerId(e.target.value)}>
+            <option value="">Umum (tanpa pelanggan)</option>
+            {customers.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.name} ({c.tier})
+              </option>
+            ))}
+          </select>
+        </label>
+        <span className="text-sm">
+          Harga: <strong>{tierName || '-'}</strong>
+        </span>
+        {notice && <span className="text-sm text-amber-700">{notice}</span>}
+      </div>
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="space-y-3">
           <input

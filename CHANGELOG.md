@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Customer choice in the cashier screen
+- The Kasir page can pick a customer; search results and cart prices follow the customer's price tier.
+
 ## 2026-12-20: Cashier screen (search and cart)
 - Added the Kasir page: product search (name, SKU, typed or scanned barcode with Enter), cart with quantity, sale by amount, stock warning and a running total. Payment comes next.
 
