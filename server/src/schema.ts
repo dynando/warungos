@@ -344,3 +344,27 @@ export const cashShifts = pgTable(
     ),
   ],
 )
+
+export const customers = pgTable(
+  'customers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    phone: text('phone'),
+    address: text('address'),
+    note: text('note'),
+    priceTierId: uuid('price_tier_id')
+      .notNull()
+      .references(() => priceTiers.id),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp('updated_at', { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [
+    check('customers_name_not_blank', sql`length(trim(${t.name})) > 0`),
+    index('customers_name_idx').on(sql`lower(${t.name})`),
+  ],
+)
