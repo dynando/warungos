@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Receipt and history screens
+- Added the Riwayat page (sales per day with totals) and the on-screen receipt with a browser print button, also reachable from the cashier screen after a sale.
+
 ## 2026-12-20: Sales history API
 - Added GET /api/sales (sales of one day with cashier, customer, payment methods and kasbon; a cashier sees only their own sales, the owner sees all).
 

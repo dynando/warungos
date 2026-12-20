@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.6a Sales history API (waiting for the tests) |
-| Last completed | 5.5 Cashier screen (search, cart, customer, payment and checkout) |
+| Current task | 5.6b Receipt and history screens (waiting for the browser check) |
+| Last completed | 5.6a Sales history API |
 | Status | In progress |
-| Next task | 5.6b Receipt and history screens; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
+| Next task | 5.7 Cancel a sale (owner only, with a reason); 5.8 Kasbon repayment; 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -81,6 +81,7 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Cashier screen, search and cart: build passes and the 10 browser steps passed.
 - Customer choice in the cashier screen: build passes and the 7 browser steps passed.
 - Payment and checkout screen: build passes; sales TR-000010 to TR-000013 saved from the browser (cash with change, a mixed cash and kasbon sale for Bu Sari, an Aqua sale past the stock); database stock Gula 355.222, Indomie 63, Aqua -3 and a kasbon of 48000.00 all match. The double-click check and the all-QRIS step were not run in the browser (the replay by request_id is covered by the API tests).
+- Sales history API: 13 sales of the day with the right total (Rp1.407.500), an empty day, a bad date refused (400); the owner sees all sales (14, including the owner's TR-000014) while the cashier sees only their own and gets 403 on the owner's sale; the owner's shift closed with expected 3500.00 and difference 0.00.
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.

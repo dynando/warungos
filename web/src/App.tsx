@@ -13,6 +13,7 @@ import Payables from './pages/Payables'
 import Shift from './pages/Shift'
 import Customers from './pages/Customers'
 import Cashier from './pages/Cashier'
+import History from './pages/History'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -76,6 +77,7 @@ function App() {
             )}
             {user.permissions.includes('products.manage') && <Route path="/pelanggan" element={<Customers />} />}
             {user.permissions.includes('pos.use') && <Route path="/kasir" element={<Cashier />} />}
+            {user.permissions.includes('pos.use') && <Route path="/riwayat" element={<History />} />}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import ReceiptView from './ReceiptView'
 
 type Unit = {
   id: string
@@ -78,6 +79,7 @@ function toCents(text: string): number | null {
 }
 
 type SaleResult = {
+  id: string
   number: string
   total: string
   change: string
@@ -235,6 +237,7 @@ function Cashier() {
   const [notice, setNotice] = useState('')
   const [paying, setPaying] = useState(false)
   const [done, setDone] = useState<SaleResult | null>(null)
+  const [showReceipt, setShowReceipt] = useState(false)
   const cartRef = useRef<Line[]>([])
   cartRef.current = cart
   const searchId = useRef(0)
@@ -369,6 +372,7 @@ function Cashier() {
 
   function saved(sale: SaleResult) {
     setDone(sale)
+    setShowReceipt(false)
     setPaying(false)
     setCart([])
     setCustomerId('')
@@ -476,11 +480,17 @@ function Cashier() {
                   Stok {w.name} sekarang minus ({number3.format(Number(w.stockAfter))}). Periksa stok.
                 </p>
               ))}
-              <button className="mt-2 text-sm" onClick={() => setDone(null)}>
-                Transaksi baru
-              </button>
+              <div className="mt-2 flex gap-2">
+                <button className="text-sm" onClick={() => setShowReceipt(true)}>
+                  Lihat struk
+                </button>
+                <button className="text-sm" onClick={() => setDone(null)}>
+                  Transaksi baru
+                </button>
+              </div>
             </div>
           )}
+          {done && showReceipt && <ReceiptView saleId={done.id} onClose={() => setShowReceipt(false)} />}
           <h2 className="text-lg font-bold">Keranjang</h2>
           {cart.length === 0 && <p className="text-muted">Keranjang masih kosong.</p>}
           <ul className="border-line bg-surface divide-line divide-y rounded-xl border">

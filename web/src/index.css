@@ -24,3 +24,26 @@
     @apply border-line bg-surface rounded-lg border px-3 py-2;
   }
 }
+
+/* Printing the receipt: show only the receipt and hide everything else */
+@media print {
+  @page {
+    margin: 4mm;
+  }
+  body * {
+    visibility: hidden;
+  }
+  #receipt,
+  #receipt * {
+    visibility: visible;
+  }
+  #receipt {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
