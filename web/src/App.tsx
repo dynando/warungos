@@ -77,7 +77,9 @@ function App() {
             )}
             {user.permissions.includes('products.manage') && <Route path="/pelanggan" element={<Customers />} />}
             {user.permissions.includes('pos.use') && <Route path="/kasir" element={<Cashier />} />}
-            {user.permissions.includes('pos.use') && <Route path="/riwayat" element={<History />} />}
+            {user.permissions.includes('pos.use') && (
+              <Route path="/riwayat" element={<History canCancel={user.permissions.includes('sales.cancel')} />} />
+            )}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Layout>

@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Cancel button in the history screen
+- The Riwayat page now has a Batalkan button (owner only) with a required reason and a note telling the owner how much money to give back.
+
 ## 2026-12-20: Cancel sale API
 - Added POST /api/sales/:id/cancel (owner only, reason required): stock returns through reversal movements, paid money is refunded with refund records, a repaid kasbon blocks the cancellation. Shift expected cash now counts refunds.
 
