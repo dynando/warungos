@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.7c Cancel button in the history screen (waiting for the browser check) |
-| Last completed | 5.7b Cancel sale API |
+| Current task | 5.8a Kasbon repayment API (waiting for the tests) |
+| Last completed | 5.7 Cancel a sale (API and history button) |
 | Status | In progress |
-| Next task | 5.8 Kasbon repayment (customer receivables screen, repayments, reversal rules); 5.9 Backup and restore test |
+| Next task | 5.8b Kasbon screen (customer debts, repayments); 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -85,6 +85,7 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Receipt and history screens: build passes; the history list, totals, the receipt with the print preview, and the receipt from the cashier screen work. The store name on the receipt is still the placeholder `WarungOS` (see `STORE_NAME` in ReceiptView.tsx).
 - Refund table and permission: invalid refunds (amount 0, method card, cash without a shift, unknown sale) are refused, refunds cannot be changed or deleted, nothing is left behind; the permission sales.cancel is given to the owner only (owner 7 permissions, cashier 2). Migrations 0021 and 0022.
 - Cancel sale API (owner only): cashier refused (403), unknown sale (404), a short reason (400), a second cancel (409); cancelling cash, QRIS and part-kasbon sales gives refunds cash 7000, qris 18000 and cash 20000 (the kasbon part is not refunded); an old sale from a closed shift is refused until the owner opens a shift (409) and is then refunded in the owner's shift; the owner shift closes with expected 6500.00 (cashIn -3500.00). Database: stock returns (Gula back to 355.222, Indomie +1), the kasir shift's expected cash is unchanged by cancelled-in-same-shift sales (176500.00 before and after), 4 cancelled sales, 4 refunds (cash refunds have a shift, QRIS none), 4 reversal movements, 4 sale.cancel audit rows. The case of a repaid kasbon blocking a cancellation will be tested in 5.8.
+- Cancel button in the history screen: build passes and the browser steps passed (owner only, reason required, a message tells how much money to give back).
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.

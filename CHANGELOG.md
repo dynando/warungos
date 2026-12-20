@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Kasbon repayment API
+- Added /api/receivables (list, detail, repayments in cash, QRIS or transfer, due date). Paid and status are worked out from the payments; cash repayments need an open shift and count in its expected cash; cancelled sales are left out.
+
 ## 2026-12-20: Cancel button in the history screen
 - The Riwayat page now has a Batalkan button (owner only) with a required reason and a note telling the owner how much money to give back.
 
