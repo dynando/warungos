@@ -23,6 +23,11 @@ function Layout({ user, onLogout, children }: Props) {
     Shift
   </NavLink>
 )}
+{user.permissions.includes('pos.use') && (
+  <NavLink to="/kasir" className={linkClass}>
+    Kasir
+  </NavLink>
+)}
           {user.permissions.includes('products.view') && (
             <>
               <NavLink to="/produk" className={linkClass}>
@@ -36,7 +41,7 @@ function Layout({ user, onLogout, children }: Props) {
               </NavLink>
             </>
           )}
-          
+
           {user.permissions.includes('products.manage') && (
             <NavLink to="/stok" className={linkClass}>
               Stok

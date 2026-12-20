@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Cashier screen (search and cart)
+- Added the Kasir page: product search (name, SKU, typed or scanned barcode with Enter), cart with quantity, sale by amount, stock warning and a running total. Payment comes next.
+
 ## 2026-12-20: Shift expected cash
 - Closing a shift now counts cash paid for completed sales and cash kasbon repayments, so the difference shown is real.
 
