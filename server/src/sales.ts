@@ -5,6 +5,7 @@ import { requirePermission } from './auth.ts'
 import { db } from './db.ts'
 import {
   cashShifts,
+  customerReceivables,
   customers,
   inventoryMovements,
   priceTiers,
@@ -59,7 +60,18 @@ const createSchema = {
       requestId: { type: 'string', format: 'uuid' },
       customerId: { type: 'string', format: 'uuid' },
       items: { type: 'array', minItems: 1, maxItems: 50, items: itemSchema },
-      payments: { type: 'array', minItems: 1, maxItems: 2, items: paymentSchema },
+      // Can be empty when the whole sale goes on kasbon
+      payments: { type: 'array', minItems: 0, maxItems: 2, items: paymentSchema },
+      // The part the customer will pay later; needs a customer
+      kasbon: {
+        type: 'object',
+        required: ['amount'],
+        additionalProperties: false,
+        properties: {
+          amount: { type: 'number', exclusiveMinimum: 0, maximum: 100000000000 },
+          dueDate: { type: 'string', format: 'date' },
+        },
+      },
     },
   },
 }
@@ -75,6 +87,7 @@ type CreateBody = {
   customerId?: string
   items: { unitId: string; qty: number; amount?: number }[]
   payments: { method: 'cash' | 'qris'; amount: number; tendered?: number }[]
+  kasbon?: { amount: number; dueDate?: string }
 }
 
 // Number to whole units of 10^-decimals, or null if it has more decimals than allowed
@@ -149,13 +162,18 @@ async function loadSale(id: string) {
     .where(eq(salePayments.saleId, id))
     .orderBy(asc(salePayments.createdAt))
 
+  const [receivable] = await db
+    .select({ amount: customerReceivables.amount, dueDate: customerReceivables.dueDate })
+    .from(customerReceivables)
+    .where(eq(customerReceivables.saleId, id))
+
   let changeCents = 0n
   for (const p of payments) {
     if (p.method === 'cash' && p.tendered !== null) {
       changeCents += parseFixed(p.tendered, 2) - parseFixed(p.amount, 2)
     }
   }
-  return { ...sale, items, payments, change: fixed(changeCents, 2) }
+  return { ...sale, items, payments, receivable: receivable ?? null, change: fixed(changeCents, 2) }
 }
 
 export default async function saleRoutes(app: FastifyInstance) {
@@ -280,7 +298,19 @@ export default async function saleRoutes(app: FastifyInstance) {
           if (totalCents <= 0n) throw new SaleError(400, 'Total penjualan harus lebih dari 0')
           if (totalCents > 99999999999999n) throw new SaleError(400, 'Total penjualan terlalu besar')
 
-          // Payments must add up to the total exactly
+          // Kasbon: the part paid later by a customer
+          let kasbonCents = 0n
+          if (body.kasbon) {
+            if (!body.customerId) throw new SaleError(400, 'Kasbon harus memilih pelanggan')
+            const cents = scaled(body.kasbon.amount, 2)
+            if (cents === null || cents <= 0n) throw new SaleError(400, 'Jumlah kasbon maksimal 2 angka di belakang koma')
+            kasbonCents = cents
+            if (body.kasbon.dueDate && body.kasbon.dueDate < todayInJakarta()) {
+              throw new SaleError(400, 'Jatuh tempo tidak boleh di masa lalu')
+            }
+          }
+
+          // Payments plus kasbon must add up to the total exactly
           const methods = new Set<string>()
           let paidCents = 0n
           const paymentRows = []
@@ -304,8 +334,8 @@ export default async function saleRoutes(app: FastifyInstance) {
               tendered: tenderedCents === null ? null : fixed(tenderedCents, 2),
             })
           }
-          if (paidCents !== totalCents) {
-            throw new SaleError(400, `Jumlah pembayaran harus sama dengan total (${fixed(totalCents, 2)})`)
+          if (paidCents + kasbonCents !== totalCents) {
+            throw new SaleError(400, `Pembayaran ditambah kasbon harus sama dengan total (${fixed(totalCents, 2)})`)
           }
 
           const sequence = await tx.execute(sql`select nextval('sale_number_seq')::text as n`)
@@ -356,6 +386,14 @@ export default async function saleRoutes(app: FastifyInstance) {
           for (const payment of paymentRows) {
             await tx.insert(salePayments).values({ saleId: sale.id, ...payment })
           }
+          if (kasbonCents > 0n) {
+            await tx.insert(customerReceivables).values({
+              saleId: sale.id,
+              customerId: body.customerId!,
+              amount: fixed(kasbonCents, 2),
+              dueDate: body.kasbon?.dueDate ?? null,
+            })
+          }
 
           await writeAudit(
             {
@@ -369,6 +407,7 @@ export default async function saleRoutes(app: FastifyInstance) {
                 lines: lines.length,
                 customerId: body.customerId ?? null,
                 payments: paymentRows.map((p) => ({ method: p.method, amount: p.amount })),
+                kasbon: kasbonCents > 0n ? fixed(kasbonCents, 2) : null,
               },
             },
             tx,

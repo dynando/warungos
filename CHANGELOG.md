@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Kasbon in checkout
+- POST /api/sales accepts `kasbon` (amount and optional due date, needs a customer) and creates the customer receivable; payments can be empty for a full kasbon sale.
+
 ## 2026-12-20: Checkout API
 - Added POST /api/sales (cash and QRIS, sale by amount, price by customer tier, stock and sale movements, oversell warning, shift required, request_id replay) and GET /api/sales/:id.
 
