@@ -55,8 +55,8 @@ Movement types: opening, purchase, sale, return, adjustment, damaged, expired, o
 | sale_items | sale_id, product_id, product_unit_id, name_snapshot, unit_snapshot, factor, qty, base_qty, price, line_total, cost_snapshot (cost per base unit). No discount in the first trial; it can be added later |
 | sale_payments | sale_id, method (cash, qris), amount (the part applied to the sale, > 0), tendered (cash given, cash only, not less than amount). Never edited or deleted; refunds for a cancelled sale are separate records added in Task 5.7 |
 | sales_returns / sales_return_items | sale_id, sale_item_id, qty, refund |
-| customer_receivables | sale_id, customer_id, amount, due_date, status |
-| receivable_payments | receivable_id, amount > 0, method |
+| customer_receivables | sale_id (unique, one per sale), customer_id, amount > 0, due_date (optional, the only editable field). Paid amount and status are derived from payments; a receivable whose sale is cancelled counts as void. No delete |
+| receivable_payments | receivable_id, amount > 0, method (cash, qris, transfer), paid_date, user_id, shift_id (required for cash, so the money counts in that shift's expected cash), note. Append-only |
 
 ### Money and sync
 | Table | Key columns |

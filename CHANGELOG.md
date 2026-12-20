@@ -1,5 +1,17 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Checkout API
+- Added POST /api/sales (cash and QRIS, sale by amount, price by customer tier, stock and sale movements, oversell warning, shift required, request_id replay) and GET /api/sales/:id.
+
+## 2026-12-20: Cashier product search API
+- Added GET /api/pos/products (name, SKU or exact barcode; price by the customer's tier with Eceran fallback; no purchase cost).
+
+## 2026-12-20: Receivable tables
+- Added customer_receivables and receivable_payments (kasbon) with triggers (amount fixed, payments append-only, no deletes, cash payments need a shift).
+
+## 2026-12-20: Sales tables
+- Added sales, sale_items and sale_payments, the sale number sequence, and triggers (a sale can only be cancelled with a reason; items and payments are append-only; no deletes).
+
 ## 2026-12-20: Customers page
 - Added the Pelanggan page (owner only): list, add, edit with price tier, deactivate and activate.
 

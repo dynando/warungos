@@ -5,17 +5,17 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.3a Sales tables: sales, sale_items, sale_payments (waiting for the tests) |
-| Last completed | 5.2 Customers (table, API, page) |
+| Current task | 5.4b Checkout API: cash and QRIS (waiting for the tests) |
+| Last completed | 5.4a Cashier product search API |
 | Status | In progress |
-| Next task | 5.3b Receivable tables (kasbon); 5.4 Checkout API; 5.5 Cashier screen; 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
+| Next task | 5.4c Kasbon in checkout; 5.4d Shift expected cash from sales; 5.5 Cashier screen; 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables, cashier shifts (open and close with counted cash), customers (table, API, page).
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables, cashier shifts (open and close with counted cash), customers (table, API, page), sales and receivable tables, cashier product search.
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -72,11 +72,15 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Customers API: a customer without a tier gets Eceran; Grosir customer saved; blank name, unknown tier (400) and unknown id (404) refused; tier change, note and deactivate work; the cashier can list customers but cannot add one (403); audit shows 2 customer.create and 2 customer.update.
 
 - Customers page: build passes and the 8 browser steps passed.
+- Sales tables: 14 database tests passed (changing a sale other than by cancelling, cancelling without a reason, changing or deleting a cancelled or any sale, a repeated request_id, a negative total, item quantity 0, changing or deleting items and payments, an invalid method, cash given below the amount, QRIS with cash given); a proper cancellation works; nothing is left behind. Migrations 0017 (tables) and 0018 (triggers).
+- Receivable tables: amount 0, a changed amount or customer, deleting, a second receivable for one sale, payment amount 0, an invalid method, cash without a shift, and changing or deleting payments are refused; changing only the due date works; nothing is left behind. Migrations 0019 and 0020.
+- Cashier product search API: search by name, SKU and exact barcode (a partial barcode finds nothing); Grosir prices for a Grosir customer; unknown and inactive customers refused; the purchase cost is never in the response; no login gives 401.
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.
 
 ## Before the store trial
+- Sales tables are protected too; any real or test sale can only be cleared by the `postgres` admin after disabling the triggers (sales, sale_items, sale_payments, customer_receivables, receivable_payments).
 - The test shifts (closed shifts of `kasir`) are protected by a trigger; the admin account must disable it before clearing them. Test customers (Bu Sari, Warung Pak Budi and any added in browser tests) can be deleted normally.
 - Clear test data (products, stock movements, audit rows, and the test purchase PB-TEST, which the triggers protect, so the admin account must disable the trigger first) with the `postgres` admin account, because stock movements are append-only for `warungos_app`.
 

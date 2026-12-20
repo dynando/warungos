@@ -134,6 +134,20 @@
       "when": 1797737444778,
       "tag": "0018_sales_protect",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797737940837,
+      "tag": "0019_hesitant_tenebrous",
+      "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797738249964,
+      "tag": "0020_receivables_protect",
+      "breakpoints": true
     }
   ]
 }

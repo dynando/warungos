@@ -450,3 +450,42 @@ export const salePayments = pgTable(
     ),
   ],
 )
+
+export const customerReceivables = pgTable(
+  'customer_receivables',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // One receivable per sale
+    saleId: uuid('sale_id').notNull().unique().references(() => sales.id),
+    customerId: uuid('customer_id').notNull().references(() => customers.id),
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    dueDate: date('due_date', { mode: 'string' }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('customer_receivables_customer_idx').on(t.customerId),
+    check('customer_receivables_amount_positive', sql`${t.amount} > 0`),
+  ],
+)
+
+export const receivablePayments = pgTable(
+  'receivable_payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    receivableId: uuid('receivable_id').notNull().references(() => customerReceivables.id),
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    method: text('method').notNull(),
+    paidDate: date('paid_date', { mode: 'string' }).notNull(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    // The shift that received the money; required for cash
+    shiftId: uuid('shift_id').references(() => cashShifts.id),
+    note: text('note'),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('receivable_payments_receivable_idx').on(t.receivableId),
+    check('receivable_payments_amount_positive', sql`${t.amount} > 0`),
+    check('receivable_payments_method_valid', sql`${t.method} in ('cash', 'qris', 'transfer')`),
+    check('receivable_payments_cash_needs_shift', sql`${t.method} <> 'cash' or ${t.shiftId} is not null`),
+  ],
+)
