@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.4c Kasbon in checkout (waiting for the tests) |
-| Last completed | 5.4b Checkout API (cash and QRIS) |
+| Current task | 5.4d Shift expected cash from sales (waiting for the test) |
+| Last completed | 5.4c Kasbon in checkout |
 | Status | In progress |
-| Next task | 5.4d Shift expected cash from sales; 5.5 Cashier screen; 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
+| Next task | 5.5 Cashier screen (cart, search, checkout); 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -76,6 +76,7 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Receivable tables: amount 0, a changed amount or customer, deleting, a second receivable for one sale, payment amount 0, an invalid method, cash without a shift, and changing or deleting payments are refused; changing only the due date works; nothing is left behind. Migrations 0019 and 0020.
 - Cashier product search API: search by name, SKU and exact barcode (a partial barcode finds nothing); Grosir prices for a Grosir customer; unknown and inactive customers refused; the purchase cost is never in the response; no login gives 401.
 - Checkout API (cash and QRIS): 6 sales TR-000001 to TR-000006; the same request_id returns the same sale; sale by amount stores exactly Rp5.000; mixed cash and QRIS with change; Grosir customer price; wrong payment total, fractional quantity on a whole-number product, cash given below the amount, QRIS with cash given, and an inactive customer are refused; no open shift gives 409; selling past the stock (Aqua) works with a warning. Database: Gula 367.222, Indomie 78, Aqua -2, average costs unchanged, 7 sale movements, 6 audit rows.
+- Kasbon in checkout: a full kasbon sale and a part cash, part kasbon sale create receivables (85000 with due date, and 25000 without); kasbon without a customer, payments plus kasbon not equal to the total, a past due date, no payment at all, and an inactive customer are refused; receipts show the receivable; plain cash sales still work. Database: 2 receivables, Gula 361.222, Indomie 68, 9 sales.
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.

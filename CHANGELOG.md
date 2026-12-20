@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Shift expected cash
+- Closing a shift now counts cash paid for completed sales and cash kasbon repayments, so the difference shown is real.
+
 ## 2026-12-20: Kasbon in checkout
 - POST /api/sales accepts `kasbon` (amount and optional due date, needs a customer) and creates the customer receivable; payments can be empty for a full kasbon sale.
 

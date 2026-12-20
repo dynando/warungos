@@ -96,8 +96,20 @@ export default async function shiftRoutes(app: FastifyInstance) {
             .where(and(eq(cashShifts.userId, request.userId), isNull(cashShifts.closedAt)))
             .for('update')
           if (!open) throw new ShiftError(404, 'Tidak ada shift yang terbuka')
-          // Cash payments of the shift are added here once sales exist (Task 5.4)
-          const expectedCash = open.openingCash
+          // Expected cash = starting cash + cash received in this shift:
+          // cash paid for completed sales, plus cash repayments of kasbon
+          const cashResult = await tx.execute(sql`select (
+            coalesce((select sum(sp.amount) from sale_payments sp
+                      join sales s on s.id = sp.sale_id
+                      where s.shift_id = ${open.id} and s.status = 'completed' and sp.method = 'cash'), 0)
+            + coalesce((select sum(rp.amount) from receivable_payments rp
+                        where rp.shift_id = ${open.id} and rp.method = 'cash'), 0)
+          )::text as cash_in`)
+          const cashIn = (cashResult.rows[0] as { cash_in: string }).cash_in
+          const [{ expected }] = (
+            await tx.execute(sql`select (${open.openingCash}::numeric + ${cashIn}::numeric)::text as expected`)
+          ).rows as { expected: string }[]
+          const expectedCash = expected
           const [closed] = await tx
             .update(cashShifts)
             .set({
@@ -123,11 +135,11 @@ export default async function shiftRoutes(app: FastifyInstance) {
               entity: 'cash_shift',
               entityId: open.id,
               before: { openingCash: open.openingCash },
-              after: { expectedCash, countedCash, difference: closed.difference },
+              after: { cashIn, expectedCash, countedCash, difference: closed.difference },
             },
             tx,
           )
-          return closed
+          return { ...closed, cashIn }
         })
         return result
       } catch (error) {
