@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.5b Customer choice in the cashier screen (waiting for the browser check) |
-| Last completed | 5.5a Cashier screen: search and cart |
+| Current task | 5.5c Payment and checkout in the cashier screen (waiting for the browser check) |
+| Last completed | 5.5b Customer choice in the cashier screen |
 | Status | In progress |
-| Next task | 5.5c Payment and checkout (cash, QRIS, kasbon); 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
+| Next task | 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -79,6 +79,7 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Kasbon in checkout: a full kasbon sale and a part cash, part kasbon sale create receivables (85000 with due date, and 25000 without); kasbon without a customer, payments plus kasbon not equal to the total, a past due date, no payment at all, and an inactive customer are refused; receipts show the receivable; plain cash sales still work. Database: 2 receivables, Gula 361.222, Indomie 68, 9 sales.
 - Shift expected cash: closing a shift with 268500.00 of cash sales gives expected 368500.00, counted 368000.00, difference -500.00; the audit row has cashIn.
 - Cashier screen, search and cart: build passes and the 10 browser steps passed.
+- Customer choice in the cashier screen: build passes and the 7 browser steps passed.
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.

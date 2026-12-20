@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Payment and checkout in the cashier screen
+- The Kasir page can now save a sale: cash (with change), QRIS, mixed payment and kasbon, with a request id so a double click or retry cannot create two sales.
+
 ## 2026-12-20: Customer choice in the cashier screen
 - The Kasir page can pick a customer; search results and cart prices follow the customer's price tier.
 

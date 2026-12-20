@@ -54,7 +54,173 @@ function evaluate(line: Line) {
   const qty = Number(line.qtyText)
   if (!line.qtyText.trim() || !(qty > 0) || !decimals(qty, 3)) return { error: 'Jumlah tidak valid' }
   if (!line.allowDecimal && !Number.isInteger(qty)) return { error: 'Produk ini hanya boleh jumlah bulat' }
-  return { qty, total: Math.round(qty * line.price * 100) / 100, error: '' }
+  // Whole cents with the same rounding as the server (half up)
+  const totalCents = Math.floor((Math.round(qty * 1000) * Math.round(line.price * 100) + 500) / 1000)
+  return { qty, total: totalCents / 100, error: '' }
+}
+
+// A random id for one checkout attempt (randomUUID needs a secure page, so keep a fallback)
+function newRequestId() {
+  if (typeof crypto.randomUUID === 'function') return crypto.randomUUID()
+  const b = crypto.getRandomValues(new Uint8Array(16))
+  b[6] = (b[6] & 0x0f) | 0x40
+  b[8] = (b[8] & 0x3f) | 0x80
+  const h = [...b].map((x) => x.toString(16).padStart(2, '0')).join('')
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20)}`
+}
+
+// Text to whole cents; empty is 0, anything invalid is null
+function toCents(text: string): number | null {
+  if (!text.trim()) return 0
+  const n = Number(text)
+  if (!(n >= 0) || !decimals(n, 2)) return null
+  return Math.round(n * 100)
+}
+
+type SaleResult = {
+  number: string
+  total: string
+  change: string
+  receivable: { amount: string; dueDate: string | null } | null
+  warnings: { name: string; stockAfter: string }[]
+}
+
+type PaymentProps = {
+  totalCents: number
+  items: { unitId: string; qty: number; amount?: number }[]
+  customerId: string
+  onCancel: () => void
+  onSaved: (sale: SaleResult) => void
+}
+
+function Payment({ totalCents, items, customerId, onCancel, onSaved }: PaymentProps) {
+  const [cash, setCash] = useState('')
+  const [tendered, setTendered] = useState('')
+  const [qris, setQris] = useState('')
+  const [kasbon, setKasbon] = useState('')
+  const [dueDate, setDueDate] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  // One id per checkout attempt: sending it again returns the same sale instead of a second one
+  const requestId = useRef(newRequestId())
+
+  const cashC = toCents(cash)
+  const qrisC = toCents(qris)
+  const kasbonC = toCents(kasbon)
+  const tenderedC = tendered.trim() ? toCents(tendered) : cashC
+  const valid = cashC !== null && qrisC !== null && kasbonC !== null && tenderedC !== null
+  const remaining = valid ? totalCents - cashC - qrisC - kasbonC : null
+  const change = valid && cashC > 0 && tenderedC >= cashC ? tenderedC - cashC : 0
+
+  let problem = ''
+  if (!valid) problem = 'Ada jumlah yang tidak valid (maks. 2 desimal)'
+  else if (remaining !== 0) problem = remaining! > 0 ? 'Pembayaran masih kurang' : 'Pembayaran melebihi total'
+  else if (cashC > 0 && tenderedC < cashC) problem = 'Uang diterima kurang dari bagian tunai'
+  else if (kasbonC > 0 && !customerId) problem = 'Kasbon harus memilih pelanggan'
+
+  async function save() {
+    if (problem || busy) return
+    setBusy(true)
+    setError('')
+    const payments: { method: string; amount: number; tendered?: number }[] = []
+    if (cashC! > 0) {
+      payments.push({ method: 'cash', amount: cashC! / 100, ...(tendered.trim() ? { tendered: tenderedC! / 100 } : {}) })
+    }
+    if (qrisC! > 0) payments.push({ method: 'qris', amount: qrisC! / 100 })
+    try {
+      const response = await fetch('/api/sales', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          requestId: requestId.current,
+          customerId: customerId || undefined,
+          items,
+          payments,
+          kasbon: kasbonC! > 0 ? { amount: kasbonC! / 100, dueDate: dueDate || undefined } : undefined,
+        }),
+      })
+      const data = await response.json().catch(() => ({}))
+      if (!response.ok) {
+        setError(data.error ?? data.message ?? 'Gagal menyimpan transaksi')
+        return
+      }
+      onSaved(data)
+    } catch {
+      setError('Server tidak dapat dihubungi. Coba simpan lagi: transaksi tidak akan tercatat dua kali.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const fill = (c: number, q: number, k: number) => {
+    setCash(c ? String(c / 100) : '')
+    setQris(q ? String(q / 100) : '')
+    setKasbon(k ? String(k / 100) : '')
+    setTendered('')
+  }
+
+  return (
+    <div className="border-line bg-canvas space-y-3 rounded-xl border p-4">
+      <p className="text-lg font-bold">Pembayaran: {rupiah.format(totalCents / 100)}</p>
+      <div className="flex flex-wrap gap-2">
+        <button className="text-sm" onClick={() => fill(totalCents, 0, 0)}>
+          Semua tunai
+        </button>
+        <button className="text-sm" onClick={() => fill(0, totalCents, 0)}>
+          Semua QRIS
+        </button>
+        <button className="text-sm" disabled={!customerId} onClick={() => fill(0, 0, totalCents)}>
+          Semua kasbon
+        </button>
+      </div>
+      <div className="grid gap-3 md:grid-cols-2">
+        <label className="block text-sm font-medium">
+          Tunai (Rp)
+          <input className="mt-1 block w-full" type="number" min="0" step="any" value={cash} onChange={(e) => setCash(e.target.value)} />
+        </label>
+        <label className="block text-sm font-medium">
+          Uang diterima (kosong = pas)
+          <input className="mt-1 block w-full" type="number" min="0" step="any" value={tendered} onChange={(e) => setTendered(e.target.value)} />
+        </label>
+        <label className="block text-sm font-medium">
+          QRIS (Rp)
+          <input className="mt-1 block w-full" type="number" min="0" step="any" value={qris} onChange={(e) => setQris(e.target.value)} />
+        </label>
+        <label className="block text-sm font-medium">
+          Kasbon (Rp) {!customerId && <span className="text-muted">(pilih pelanggan dulu)</span>}
+          <input className="mt-1 block w-full" type="number" min="0" step="any" disabled={!customerId} value={kasbon} onChange={(e) => setKasbon(e.target.value)} />
+        </label>
+        {kasbonC !== null && kasbonC > 0 && (
+          <label className="block text-sm font-medium md:col-span-2">
+            Jatuh tempo kasbon (boleh kosong)
+            <input className="mt-1 block w-full md:w-64" type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
+          </label>
+        )}
+      </div>
+      <p className="text-sm">
+        Belum dibayar: <strong>{remaining === null ? '-' : rupiah.format(remaining / 100)}</strong>
+        {change > 0 && (
+          <>
+            {' '}
+            | Kembalian: <strong>{rupiah.format(change / 100)}</strong>
+          </>
+        )}
+      </p>
+      {(problem || error) && (
+        <p role="alert" className="text-danger text-sm">
+          {error || problem}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button className="bg-primary border-transparent font-semibold text-white" disabled={busy || !!problem} onClick={save}>
+          {busy ? 'Menyimpan...' : 'Simpan transaksi'}
+        </button>
+        <button disabled={busy} onClick={onCancel}>
+          Batal
+        </button>
+      </div>
+    </div>
+  )
 }
 
 function Cashier() {
@@ -67,6 +233,8 @@ function Cashier() {
   const [customerId, setCustomerId] = useState('')
   const [tierName, setTierName] = useState('')
   const [notice, setNotice] = useState('')
+  const [paying, setPaying] = useState(false)
+  const [done, setDone] = useState<SaleResult | null>(null)
   const cartRef = useRef<Line[]>([])
   cartRef.current = cart
   const searchId = useRef(0)
@@ -192,6 +360,21 @@ function Cashier() {
   const evaluated = cart.map(evaluate)
   const hasInvalid = evaluated.some((e) => e.error)
   const total = evaluated.reduce((sum, e) => sum + (e.error ? 0 : (e.total ?? 0)), 0)
+  const totalCents = Math.round(total * 100)
+  const items = cart.map((l, i) => ({
+    unitId: l.unitId,
+    qty: evaluated[i].qty ?? 0,
+    ...(l.mode === 'amount' ? { amount: Number(l.amountText) } : {}),
+  }))
+
+  function saved(sale: SaleResult) {
+    setDone(sale)
+    setPaying(false)
+    setCart([])
+    setCustomerId('')
+    setNotice('')
+    search(query.trim(), '')
+  }
 
   if (shift === 'loading') return <p className="text-muted">Memuat...</p>
   if (shift === 'none') {
@@ -275,6 +458,29 @@ function Cashier() {
         </section>
 
         <section className="space-y-3">
+          {done && (
+            <div className="border-line bg-surface space-y-1 rounded-xl border p-4">
+              <p className="text-lg font-bold">Transaksi {done.number} tersimpan</p>
+              <p>Total: {rupiah.format(Number(done.total))}</p>
+              {Number(done.change) > 0 && (
+                <p className="text-xl font-bold">Kembalian: {rupiah.format(Number(done.change))}</p>
+              )}
+              {done.receivable && (
+                <p>
+                  Kasbon: {rupiah.format(Number(done.receivable.amount))}
+                  {done.receivable.dueDate && `, jatuh tempo ${done.receivable.dueDate}`}
+                </p>
+              )}
+              {done.warnings.map((w) => (
+                <p key={w.name} className="text-sm text-amber-700">
+                  Stok {w.name} sekarang minus ({number3.format(Number(w.stockAfter))}). Periksa stok.
+                </p>
+              ))}
+              <button className="mt-2 text-sm" onClick={() => setDone(null)}>
+                Transaksi baru
+              </button>
+            </div>
+          )}
           <h2 className="text-lg font-bold">Keranjang</h2>
           {cart.length === 0 && <p className="text-muted">Keranjang masih kosong.</p>}
           <ul className="border-line bg-surface divide-line divide-y rounded-xl border">
@@ -356,13 +562,34 @@ function Cashier() {
               Total: <strong>{rupiah.format(total)}</strong>
             </p>
             {hasInvalid && <p className="text-danger text-sm">Perbaiki baris yang bertanda merah.</p>}
-            <p className="text-muted text-sm">Pembayaran dibuat di langkah berikutnya. Harga akhir dihitung server.</p>
-            {cart.length > 0 && (
+            <p className="text-muted text-sm">Harga akhir dihitung server saat transaksi disimpan.</p>
+            {cart.length > 0 && !paying && (
+              <button
+                className="bg-primary mt-2 border-transparent font-semibold text-white"
+                disabled={hasInvalid || totalCents <= 0}
+                onClick={() => {
+                  setDone(null)
+                  setPaying(true)
+                }}
+              >
+                Bayar
+              </button>
+            )}
+            {cart.length > 0 && !paying && (
               <button className="mt-2 text-sm" onClick={() => window.confirm('Kosongkan keranjang?') && setCart([])}>
                 Kosongkan keranjang
               </button>
             )}
           </div>
+          {paying && (
+            <Payment
+              totalCents={totalCents}
+              items={items}
+              customerId={customerId}
+              onCancel={() => setPaying(false)}
+              onSaved={saved}
+            />
+          )}
         </section>
       </div>
     </div>
