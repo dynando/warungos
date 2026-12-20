@@ -5,17 +5,17 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.2c Customers page (waiting for the browser check) |
-| Last completed | 5.2b Customers API (before it: 5.1 Cash shifts: table, API and screen; 5.2a customers table) |
+| Current task | 5.3a Sales tables: sales, sale_items, sale_payments (waiting for the tests) |
+| Last completed | 5.2 Customers (table, API, page) |
 | Status | In progress |
-| Next task | 5.3 Sales tables (sales, sale_items, payments, receivables); 5.4 Checkout API; 5.5 Cashier screen; 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
+| Next task | 5.3b Receivable tables (kasbon); 5.4 Checkout API; 5.5 Cashier screen; 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables, cashier shifts (open and close with counted cash), customers (table and API).
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables, cashier shifts (open and close with counted cash), customers (table, API, page).
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -71,8 +71,9 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Customers table: a blank name and an unknown price tier are refused; the same name twice is allowed; nothing is left behind.
 - Customers API: a customer without a tier gets Eceran; Grosir customer saved; blank name, unknown tier (400) and unknown id (404) refused; tier change, note and deactivate work; the cashier can list customers but cannot add one (403); audit shows 2 customer.create and 2 customer.update.
 
+- Customers page: build passes and the 8 browser steps passed.
+
 ## Still to confirm in the browser
-- Customers page (5.2c, 8 browser steps).
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.
 
 ## Before the store trial

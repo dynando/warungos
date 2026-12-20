@@ -51,9 +51,9 @@ Movement types: opening, purchase, sale, return, adjustment, damaged, expired, o
 |---|---|
 | customers | name, phone, price_tier_id (default: Eceran). Wholesale and regular customers use Grosir |
 | cash_shifts | user_id, opened_at, closed_at, opening_cash, expected_cash, counted_cash, note. One open shift per user; a closed shift cannot change; no delete |
-| sales | number (unique, TR-000001), request_id (unique), business_date, user_id, shift_id, customer_id (optional, required for kasbon), total, status (completed, cancelled), cancel reason, cancelled by and when |
+| sales | number (unique, TR-000001 from sale_number_seq), request_id (unique), business_date (set by the API), user_id, shift_id, customer_id (optional, required for kasbon), price_tier_id (the tier used), total, status (completed, cancelled), cancel reason, cancelled by and when |
 | sale_items | sale_id, product_id, product_unit_id, name_snapshot, unit_snapshot, factor, qty, base_qty, price, line_total, cost_snapshot (cost per base unit). No discount in the first trial; it can be added later |
-| payments | sale_id, method (cash, qris), amount (the part applied to the sale), tendered (cash given, cash only) |
+| sale_payments | sale_id, method (cash, qris), amount (the part applied to the sale, > 0), tendered (cash given, cash only, not less than amount). Never edited or deleted; refunds for a cancelled sale are separate records added in Task 5.7 |
 | sales_returns / sales_return_items | sale_id, sale_item_id, qty, refund |
 | customer_receivables | sale_id, customer_id, amount, due_date, status |
 | receivable_payments | receivable_id, amount > 0, method |

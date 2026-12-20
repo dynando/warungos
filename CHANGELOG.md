@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Customers page
+- Added the Pelanggan page (owner only): list, add, edit with price tier, deactivate and activate.
+
 ## 2026-12-20: Customers API
 - Added GET /api/customers and GET /api/price-tiers (cashier and owner), POST and PATCH /api/customers (owner only) with audit log.
 
