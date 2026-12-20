@@ -489,3 +489,24 @@ export const receivablePayments = pgTable(
     check('receivable_payments_cash_needs_shift', sql`${t.method} <> 'cash' or ${t.shiftId} is not null`),
   ],
 )
+
+export const saleRefunds = pgTable(
+  'sale_refunds',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    saleId: uuid('sale_id').notNull().references(() => sales.id),
+    method: text('method').notNull(),
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    // The shift the cash left from; required for cash
+    shiftId: uuid('shift_id').references(() => cashShifts.id),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('sale_refunds_sale_idx').on(t.saleId),
+    index('sale_refunds_shift_idx').on(t.shiftId),
+    check('sale_refunds_amount_positive', sql`${t.amount} > 0`),
+    check('sale_refunds_method_valid', sql`${t.method} in ('cash', 'qris')`),
+    check('sale_refunds_cash_needs_shift', sql`${t.method} <> 'cash' or ${t.shiftId} is not null`),
+  ],
+)

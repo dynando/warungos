@@ -1,11 +1,12 @@
 export const PERMISSIONS = [
-    'pos.use',
-    'products.view',
-    'products.manage',
-    'costs.view',
-    'reports.view',
-    'users.manage',
-  ] as const
+  'pos.use',
+  'products.view',
+  'products.manage',
+  'costs.view',
+  'reports.view',
+  'users.manage',
+  'sales.cancel',
+] as const
   
   export type Permission = (typeof PERMISSIONS)[number]
   

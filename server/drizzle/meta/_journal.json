@@ -148,6 +148,20 @@
       "when": 1797738249964,
       "tag": "0020_receivables_protect",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797776544291,
+      "tag": "0021_lush_rick_jones",
+      "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797776582095,
+      "tag": "0022_sale_refunds_protect",
+      "breakpoints": true
     }
   ]
 }

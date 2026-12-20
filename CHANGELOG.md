@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Refund table and cancel permission
+- Added sale_refunds (append-only) and the permission sales.cancel (owner only); documented the cancellation and shift cash rules.
+
 ## 2026-12-20: Receipt and history screens
 - Added the Riwayat page (sales per day with totals) and the on-screen receipt with a browser print button, also reachable from the cashier screen after a sale.
 
