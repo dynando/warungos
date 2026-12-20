@@ -1,5 +1,23 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Customers API
+- Added GET /api/customers and GET /api/price-tiers (cashier and owner), POST and PATCH /api/customers (owner only) with audit log.
+
+## 2026-12-20: Customers table
+- Added the customers table (name, contact, price tier, active flag; a blank name is refused).
+
+## 2026-12-20: Shift screen
+- Added the Shift page: open a shift with starting cash, close it with counted cash and see the difference; the owner sees the shift history.
+
+## 2026-12-20: Shifts API
+- Added /api/shifts (current, open, close, history). One open shift per user; closing stores expected and counted cash with an audit log.
+
+## 2026-12-19: Cash shifts table
+- Added cash_shifts with one open shift per user and triggers (closed shifts cannot change, no delete or truncate).
+
+## 2026-12-19: Phase 5 POS design
+- Recorded the POS decisions in DATABASE_DESIGN.md (rules 18 to 22) and TECHNICAL_DECISIONS.md (25 to 28).
+
 ## 2026-12-19: Payables screen
 - Added the Hutang page (open payables, pay in parts, change due date, payment history, overdue flag) and the Tunai/Tempo choice in the purchase form.
 

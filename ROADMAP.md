@@ -40,8 +40,9 @@ Legend: [x] done, [ ] not started
 ## Phase 5: POS
 - [ ] Cart, product search, barcode scanner
 - [ ] Checkout: cash and manual QRIS
-- [ ] Customers and basic kasbon (credit sale, repayment)
-- [ ] Cashier shifts
+- [x] Customers table and API (the page is waiting for the browser check)
+- [ ] Kasbon (credit sale, repayment)
+- [x] Cashier shifts (table, API, screen); cash payments count in the expected cash from task 5.4
 - [ ] Receipts, history, reversals
 - [ ] Automatic local backup and restore test
 

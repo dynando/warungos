@@ -1,21 +1,21 @@
 # WarungOS: Progress
 
-**Last updated:** 2026-12-19
+**Last updated:** 2026-12-20
 
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.1a Cash shifts table |
-| Last completed | 4.3 Supplier payables (tables, API, screens): Phase 4 complete |
+| Current task | 5.2c Customers page (waiting for the browser check) |
+| Last completed | 5.2b Customers API (before it: 5.1 Cash shifts: table, API and screen; 5.2a customers table) |
 | Status | In progress |
-| Next task | 5.1b Shifts API and screen; 5.2 Customers; 5.3 Sales tables; 5.4 Checkout API; 5.5 Cashier screen; 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
+| Next task | 5.3 Sales tables (sales, sale_items, payments, receivables); 5.4 Checkout API; 5.5 Cashier screen; 5.6 Receipts and history; 5.7 Cancel a sale; 5.8 Kasbon repayment; 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables.
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables, cashier shifts (open and close with counted cash), customers (table and API).
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -65,15 +65,25 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Payables tables: zero amounts, an invalid payment method, changing or deleting payments, changing the payable amount, and deleting payables are all refused; changing only the due date works; nothing is left behind.
 - Credit purchases and payables API: credit purchase PB-000005 (1.760.000) creates a payable; partial payment gives outstanding 1.260.000 (partial); overpayment, more than 2 decimals, and paying a settled payable are refused; the final payment gives paid; due date can be changed but not before the purchase date; a past due date shows overdue; a failing second line saves nothing. Database: Gula 430 kg (average 17312.8964), Beras 150 kg (13866.6667); 7 purchases, 3 payables, 2 payments; audit counts match.
 - Payables screen and the credit option in the purchase form: build passes and the 8 browser steps passed.
+- Cash shifts table: a second open shift for the same user is refused, a closed shift cannot be changed, a negative opening cash, counted cash without a closing time, and deleting are all refused; nothing is left behind.
+- Shifts API: the cashier opens a shift, a second open is refused (409), closing gives expected 100000.00, counted 98000.00, difference -2000.00; closing without an open shift (404), a negative amount (400) and more than 2 decimals (400) are refused; the cashier cannot list all shifts (403) but the owner can; audit shows 1 shift.open and 1 shift.close.
+- Shift screen: build passes and the 7 browser steps passed.
+- Customers table: a blank name and an unknown price tier are refused; the same name twice is allowed; nothing is left behind.
+- Customers API: a customer without a tier gets Eceran; Grosir customer saved; blank name, unknown tier (400) and unknown id (404) refused; tier change, note and deactivate work; the cashier can list customers but cannot add one (403); audit shows 2 customer.create and 2 customer.update.
 
 ## Still to confirm in the browser
+- Customers page (5.2c, 8 browser steps).
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.
 
 ## Before the store trial
+- The test shifts (closed shifts of `kasir`) are protected by a trigger; the admin account must disable it before clearing them. Test customers (Bu Sari, Warung Pak Budi and any added in browser tests) can be deleted normally.
 - Clear test data (products, stock movements, audit rows, and the test purchase PB-TEST, which the triggers protect, so the admin account must disable the trigger first) with the `postgres` admin account, because stock movements are append-only for `warungos_app`.
 
 ## Known errors
 None.
+
+## Phase 5 decisions (confirmed)
+No discounts in the first trial; receipt on screen plus the browser print button; a shift is required before selling; only the owner can cancel a sale, with a reason (see DATABASE_DESIGN.md rules 18 to 22 and TECHNICAL_DECISIONS.md 25 to 28). Only the owner adds or edits customers (a Grosir tier gives lower prices).
 
 ## Open questions
 - Is the store laptop running Windows? (assumed yes)
