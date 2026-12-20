@@ -120,6 +120,20 @@
       "when": 1797735096682,
       "tag": "0016_pink_silver_fox",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1797737365715,
+      "tag": "0017_dizzy_ikaris",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1797737444778,
+      "tag": "0018_sales_protect",
+      "breakpoints": true
     }
   ]
 }

@@ -368,3 +368,85 @@ export const customers = pgTable(
     index('customers_name_idx').on(sql`lower(${t.name})`),
   ],
 )
+
+export const saleNumberSeq = pgSequence('sale_number_seq')
+
+export const sales = pgTable(
+  'sales',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    number: text('number').notNull().unique(),
+    // Sent by the cashier screen so a double click cannot create two sales
+    requestId: uuid('request_id').notNull().unique(),
+    businessDate: date('business_date', { mode: 'string' }).notNull(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    shiftId: uuid('shift_id').notNull().references(() => cashShifts.id),
+    customerId: uuid('customer_id').references(() => customers.id),
+    priceTierId: uuid('price_tier_id').notNull().references(() => priceTiers.id),
+    total: numeric('total', { precision: 14, scale: 2 }).notNull(),
+    status: text('status').notNull().default('completed'),
+    cancelReason: text('cancel_reason'),
+    cancelledBy: uuid('cancelled_by').references(() => users.id),
+    cancelledAt: timestamp('cancelled_at', { withTimezone: true }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('sales_business_date_idx').on(t.businessDate),
+    index('sales_shift_idx').on(t.shiftId),
+    index('sales_customer_idx').on(t.customerId),
+    check('sales_total_nonneg', sql`${t.total} >= 0`),
+    check('sales_status_valid', sql`${t.status} in ('completed', 'cancelled')`),
+    check(
+      'sales_cancel_consistent',
+      sql`(${t.status} = 'completed' and ${t.cancelReason} is null and ${t.cancelledBy} is null and ${t.cancelledAt} is null)
+        or (${t.status} = 'cancelled' and coalesce(length(trim(${t.cancelReason})), 0) > 0 and ${t.cancelledBy} is not null and ${t.cancelledAt} is not null)`,
+    ),
+  ],
+)
+
+export const saleItems = pgTable(
+  'sale_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    saleId: uuid('sale_id').notNull().references(() => sales.id),
+    productId: uuid('product_id').notNull().references(() => products.id),
+    productUnitId: uuid('product_unit_id').notNull().references(() => productUnits.id),
+    nameSnapshot: text('name_snapshot').notNull(),
+    unitSnapshot: text('unit_snapshot').notNull(),
+    factor: numeric('factor', { precision: 14, scale: 3 }).notNull(),
+    qty: numeric('qty', { precision: 14, scale: 3 }).notNull(),
+    baseQty: numeric('base_qty', { precision: 14, scale: 3 }).notNull(),
+    price: numeric('price', { precision: 14, scale: 2 }).notNull(),
+    lineTotal: numeric('line_total', { precision: 14, scale: 2 }).notNull(),
+    // Cost per base unit at the time of the sale
+    costSnapshot: numeric('cost_snapshot', { precision: 14, scale: 4 }).notNull(),
+  },
+  (t) => [
+    index('sale_items_sale_idx').on(t.saleId),
+    index('sale_items_product_idx').on(t.productId),
+    check('sale_items_qty_positive', sql`${t.qty} > 0 and ${t.baseQty} > 0 and ${t.factor} > 0`),
+    check('sale_items_money_nonneg', sql`${t.price} >= 0 and ${t.lineTotal} >= 0 and ${t.costSnapshot} >= 0`),
+  ],
+)
+
+export const salePayments = pgTable(
+  'sale_payments',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    saleId: uuid('sale_id').notNull().references(() => sales.id),
+    method: text('method').notNull(),
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    // Cash given by the customer (cash only)
+    tendered: numeric('tendered', { precision: 14, scale: 2 }),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('sale_payments_sale_idx').on(t.saleId),
+    check('sale_payments_method_valid', sql`${t.method} in ('cash', 'qris')`),
+    check('sale_payments_amount_positive', sql`${t.amount} > 0`),
+    check(
+      'sale_payments_tendered_valid',
+      sql`${t.tendered} is null or (${t.method} = 'cash' and ${t.tendered} >= ${t.amount})`,
+    ),
+  ],
+)
