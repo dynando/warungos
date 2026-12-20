@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.7a Refund table and the sales.cancel permission (waiting for the tests) |
-| Last completed | 5.6 Receipts and history (API and screens) |
+| Current task | 5.7b Cancel sale API (waiting for the tests) |
+| Last completed | 5.7a Refund table and the sales.cancel permission |
 | Status | In progress |
-| Next task | 5.7b Cancel sale API; 5.7c Cancel button in the history screen; 5.8 Kasbon repayment; 5.9 Backup and restore test |
+| Next task | 5.7c Cancel button in the history screen; 5.8 Kasbon repayment; 5.9 Backup and restore test |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
@@ -83,6 +83,7 @@ Accounts, permissions, audit log, app layout, user list, categories, products (u
 - Payment and checkout screen: build passes; sales TR-000010 to TR-000013 saved from the browser (cash with change, a mixed cash and kasbon sale for Bu Sari, an Aqua sale past the stock); database stock Gula 355.222, Indomie 63, Aqua -3 and a kasbon of 48000.00 all match. The double-click check and the all-QRIS step were not run in the browser (the replay by request_id is covered by the API tests).
 - Sales history API: 13 sales of the day with the right total (Rp1.407.500), an empty day, a bad date refused (400); the owner sees all sales (14, including the owner's TR-000014) while the cashier sees only their own and gets 403 on the owner's sale; the owner's shift closed with expected 3500.00 and difference 0.00.
 - Receipt and history screens: build passes; the history list, totals, the receipt with the print preview, and the receipt from the cashier screen work. The store name on the receipt is still the placeholder `WarungOS` (see `STORE_NAME` in ReceiptView.tsx).
+- Refund table and permission: invalid refunds (amount 0, method card, cash without a shift, unknown sale) are refused, refunds cannot be changed or deleted, nothing is left behind; the permission sales.cancel is given to the owner only (owner 7 permissions, cashier 2). Migrations 0021 and 0022.
 
 ## Still to confirm in the browser
 - Barcode screen (duplicate, add, remove, cashier view) and Tambah satuan screen.

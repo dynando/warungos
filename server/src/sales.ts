@@ -13,6 +13,8 @@ import {
   productUnits,
   products,
   saleItems,
+  receivablePayments,
+  saleRefunds,
   salePayments,
   sales,
   users,
@@ -506,6 +508,137 @@ export default async function saleRoutes(app: FastifyInstance) {
       const completed = rows.filter((r) => r.status === 'completed')
       const totalCents = completed.reduce((sum, r) => sum + parseFixed(r.total, 2), 0n)
       return { date, count: completed.length, total: fixed(totalCents, 2), rows }
+    },
+  )
+
+  // Cancel a sale (owner only). Nothing is deleted: the sale is marked cancelled, the stock
+  // returns through reversal movements and the money paid is refunded with refund records.
+  app.post<{ Params: { id: string }; Body: { reason: string } }>(
+    '/api/sales/:id/cancel',
+    {
+      schema: {
+        params: idParams,
+        body: {
+          type: 'object',
+          required: ['reason'],
+          additionalProperties: false,
+          properties: { reason: { type: 'string', minLength: 1, maxLength: 200 } },
+        },
+      },
+      preHandler: requirePermission('sales.cancel'),
+    },
+    async (request, reply) => {
+      const { id } = request.params
+      const reason = request.body.reason.trim()
+      if (reason.length < 3) return reply.code(400).send({ error: 'Alasan pembatalan minimal 3 huruf' })
+
+      try {
+        const refunds = await db.transaction(async (tx) => {
+          const [sale] = await tx.select().from(sales).where(eq(sales.id, id)).for('update')
+          if (!sale) throw new SaleError(404, 'Penjualan tidak ditemukan')
+          if (sale.status === 'cancelled') throw new SaleError(409, 'Penjualan ini sudah dibatalkan')
+
+          // A kasbon that has been repaid in part cannot be cancelled yet
+          const [receivable] = await tx
+            .select({ id: customerReceivables.id })
+            .from(customerReceivables)
+            .where(eq(customerReceivables.saleId, id))
+          if (receivable) {
+            const [paid] = await tx
+              .select({ id: receivablePayments.id })
+              .from(receivablePayments)
+              .where(eq(receivablePayments.receivableId, receivable.id))
+              .limit(1)
+            if (paid) throw new SaleError(409, 'Kasbon penjualan ini sudah dicicil, jadi penjualan belum bisa dibatalkan')
+          }
+
+          const items = await tx.select().from(saleItems).where(eq(saleItems.saleId, id)).orderBy(asc(saleItems.id))
+          const payments = await tx.select().from(salePayments).where(eq(salePayments.saleId, id))
+
+          // Cash goes back from the sale's own shift if it is still open, otherwise from the cancelling user's shift
+          const cashCents = payments
+            .filter((p) => p.method === 'cash')
+            .reduce((sum, p) => sum + parseFixed(p.amount, 2), 0n)
+          let refundShiftId: string | null = null
+          if (cashCents > 0n) {
+            const [own] = await tx.select().from(cashShifts).where(eq(cashShifts.id, sale.shiftId)).for('update')
+            if (own && own.closedAt === null) {
+              refundShiftId = own.id
+            } else {
+              const [mine] = await tx
+                .select()
+                .from(cashShifts)
+                .where(and(eq(cashShifts.userId, request.userId), isNull(cashShifts.closedAt)))
+                .for('update')
+              if (!mine) throw new SaleError(409, 'Buka shift dulu untuk mengembalikan uang tunai')
+              refundShiftId = mine.id
+            }
+          }
+
+          // Lock the products in a fixed order, like a sale does
+          const productIds = [...new Set(items.map((i) => i.productId))]
+          await tx
+            .select({ id: products.id })
+            .from(products)
+            .where(inArray(products.id, productIds))
+            .orderBy(asc(products.id))
+            .for('update')
+
+          await tx
+            .update(sales)
+            .set({ status: 'cancelled', cancelReason: reason, cancelledBy: request.userId, cancelledAt: sql`now()` })
+            .where(eq(sales.id, id))
+
+          for (const item of items) {
+            await tx.insert(inventoryMovements).values({
+              productId: item.productId,
+              type: 'reversal',
+              qty: item.baseQty,
+              unitCost: item.costSnapshot,
+              refType: 'sale',
+              refId: id,
+              note: `Pembatalan ${sale.number}`,
+              userId: request.userId,
+            })
+            await tx
+              .update(products)
+              .set({ stockQty: sql`${products.stockQty} + ${item.baseQty}::numeric` })
+              .where(eq(products.id, item.productId))
+          }
+
+          const refundRows = payments.map((p) => ({
+            saleId: id,
+            method: p.method,
+            amount: p.amount,
+            shiftId: p.method === 'cash' ? refundShiftId : null,
+            userId: request.userId,
+          }))
+          if (refundRows.length > 0) await tx.insert(saleRefunds).values(refundRows)
+
+          await writeAudit(
+            {
+              userId: request.userId,
+              action: 'sale.cancel',
+              entity: 'sale',
+              entityId: id,
+              before: { status: 'completed', total: sale.total },
+              after: {
+                status: 'cancelled',
+                number: sale.number,
+                reason,
+                refunds: refundRows.map((r) => ({ method: r.method, amount: r.amount })),
+              },
+            },
+            tx,
+          )
+          return refundRows.map((r) => ({ method: r.method, amount: r.amount }))
+        })
+
+        return { ...(await loadSale(id)), refunds }
+      } catch (error) {
+        if (error instanceof SaleError) return reply.code(error.status).send({ error: error.message })
+        throw error
+      }
     },
   )
 

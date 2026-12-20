@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-20: Cancel sale API
+- Added POST /api/sales/:id/cancel (owner only, reason required): stock returns through reversal movements, paid money is refunded with refund records, a repaid kasbon blocks the cancellation. Shift expected cash now counts refunds.
+
 ## 2026-12-20: Refund table and cancel permission
 - Added sale_refunds (append-only) and the permission sales.cancel (owner only); documented the cancellation and shift cash rules.
 
