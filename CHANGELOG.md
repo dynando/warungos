@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-21: Local backup, restore test and daily schedule
+- Added scripts/backup-setup.ps1 (stores the database password in the Windows user's pgpass.conf, once), scripts/backup.ps1 (pg_dump custom format into D:\warungos-backups, verified with pg_restore --list, keeps the newest 14), scripts/restore-test.ps1 (restores the newest backup into a temporary database and compares row counts, money totals, sequences and triggers with the real database) and scripts/schedule-backup.ps1 (daily Windows Task Scheduler task at 22:00).
+
 ## 2026-12-21: Kasbon screen
 - Added the Kasbon page (/piutang): total outstanding, overdue flag, list per customer and sale, pay an instalment (cash, QRIS or transfer), repayment history, and due date change (owner only).
 

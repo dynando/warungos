@@ -5,17 +5,17 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.8b Kasbon screen (waiting for the build and browser tests) |
-| Last completed | 5.8a Kasbon repayment API (all tests passed; shift cash formula verified by hand) |
+| Current task | Phase 5 wrap-up (store trial checklist) |
+| Last completed | 5.9 Local backup, restore test and daily schedule (all tests passed) |
 | Status | In progress |
-| Next task | 5.9 Backup and restore test; then Phase 5 wrap-up |
+| Next task | Store trial checklist and test data cleanup plan; then Phase 6 (finance) |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables, cashier shifts (open and close with counted cash), customers (table, API, page), sales and receivable tables, cashier product search, checkout, receipts, sales history, cancel a sale (owner), kasbon repayment API, kasbon screen (Kasbon page).
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables, cashier shifts (open and close with counted cash), customers (table, API, page), sales and receivable tables, cashier product search, checkout, receipts, sales history, cancel a sale (owner), kasbon repayment API, kasbon screen (Kasbon page). Local backups: setup, backup, restore test and daily schedule (scripts/ folder).
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -113,3 +113,5 @@ No discounts in the first trial; receipt on screen plus the browser print button
 ## How to continue
 Send `CONTINUE WARUNGOS PROJECT` with this file and any relevant source files.
 - Kasbon repayment API: cash, QRIS and transfer repayments, overpayment/3-decimals/zero/future date refused, a repaid kasbon blocks cancelling its sale (409), cancelled sales left out of the list, due date change (owner), audit rows receivable.pay and receivable.update. Closing the kasir shift gave expected 183000.00, which was verified by hand from the data: 100000 opening + 103500 cash payments (all statuses) + 10000 cash repayment - 30500 refunds recorded in that shift. The formula in shifts.ts is correct; an earlier prediction forgot the 3500 refund of TR-000015.
+- Kasbon screen: build passed and the browser steps matched the expected results (kasir list, payments, overpayment refused, owner due date).
+- Backup: backup-setup.ps1 stored the password in pgpass.conf and the connection test passed. backup.ps1 created a 0.11 MB dump (28 tables with data) and the file was readable by pg_restore. restore-test.ps1 restored it into a temporary database and all 33 checks matched the real database (27 tables, row counts, 23 migrations, sales total 1609500.00, payments total 1301500.00, sequences purchase_number_seq=8 and sale_number_seq=18, 21 protective triggers); the temporary database was dropped. schedule-backup.ps1 created the daily 22:00 task; a manual run gave LastTaskResult 0 and a second dump plus a log line.

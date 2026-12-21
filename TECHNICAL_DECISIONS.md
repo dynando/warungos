@@ -34,6 +34,7 @@ All entries approved 2026-12-17 unless marked otherwise.
 | 28 | Only the owner can cancel a completed sale (new permission `sales.cancel`), with a reason; cancellation creates reversal records and never deletes | Cashiers cannot hide a sale, and the history stays trustworthy |
 | 29 | Cash refunds for a cancelled sale are recorded in `sale_refunds` against the sale's own shift if it is still open, otherwise against the cancelling user's open shift | A closed shift never changes, and the drawer the money really left is the one that shows the difference |
 | 30 | A sale whose kasbon already has repayments cannot be cancelled; the stock returns at the cost snapshot without changing the product's average cost | Avoids refunding repayments before repayment reversal exists, and keeps the average cost simple |
+| 31 | Backups use `pg_dump` custom format into a folder outside the project and Git, verified right after with `pg_restore --list`, the newest 14 kept. The password is stored once in the Windows user's `pgpass.conf`, never in a script or in chat. A backup only counts as good after a restore test into a temporary database | A backup that was never restored is not proven. The pgpass file lives in the user's own profile and is not committed |
 
 ## Pending
 - Owner dashboard hosting. Vercel's free plan is non-commercial only; Cloudflare Pages is a candidate whose business-use terms are not yet checked.

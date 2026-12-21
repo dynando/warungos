@@ -44,7 +44,7 @@ Legend: [x] done, [ ] not started
 - [x] Kasbon (credit sale, repayment API and screen)
 - [x] Cashier shifts (table, API, screen); cash payments count in the expected cash from task 5.4
 - [x] Receipts, history, reversals
-- [ ] Automatic local backup and restore test
+- [x] Automatic local backup and restore test
 
 **Milestone: store trial** (check real scanner and printer)
 
