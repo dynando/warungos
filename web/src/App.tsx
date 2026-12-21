@@ -14,6 +14,7 @@ import Shift from './pages/Shift'
 import Customers from './pages/Customers'
 import Cashier from './pages/Cashier'
 import History from './pages/History'
+import Receivables from './pages/Receivables'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -79,6 +80,9 @@ function App() {
             {user.permissions.includes('pos.use') && <Route path="/kasir" element={<Cashier />} />}
             {user.permissions.includes('pos.use') && (
               <Route path="/riwayat" element={<History canCancel={user.permissions.includes('sales.cancel')} />} />
+            )}
+            {user.permissions.includes('pos.use') && (
+              <Route path="/piutang" element={<Receivables canEditDue={user.permissions.includes('products.manage')} />} />
             )}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

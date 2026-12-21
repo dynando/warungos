@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-21: Kasbon screen
+- Added the Kasbon page (/piutang): total outstanding, overdue flag, list per customer and sale, pay an instalment (cash, QRIS or transfer), repayment history, and due date change (owner only).
+
 ## 2026-12-20: Kasbon repayment API
 - Added /api/receivables (list, detail, repayments in cash, QRIS or transfer, due date). Paid and status are worked out from the payments; cash repayments need an open shift and count in its expected cash; cancelled sales are left out.
 

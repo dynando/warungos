@@ -38,12 +38,12 @@ Legend: [x] done, [ ] not started
 - [x] Supplier payables
 
 ## Phase 5: POS
-- [ ] Cart, product search, barcode scanner
-- [ ] Checkout: cash and manual QRIS
+- [x] Cart and product search (barcode typed; scanner still to be tested)
+- [x] Checkout: cash and manual QRIS
 - [x] Customers (table, API, page)
-- [ ] Kasbon (credit sale, repayment)
+- [x] Kasbon (credit sale, repayment API and screen)
 - [x] Cashier shifts (table, API, screen); cash payments count in the expected cash from task 5.4
-- [ ] Receipts, history, reversals
+- [x] Receipts, history, reversals
 - [ ] Automatic local backup and restore test
 
 **Milestone: store trial** (check real scanner and printer)

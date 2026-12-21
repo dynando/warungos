@@ -1,21 +1,21 @@
 # WarungOS: Progress
 
-**Last updated:** 2026-12-20
+**Last updated:** 2026-12-21
 
 | Item | Status |
 |---|---|
 | Current phase | Phase 5: Point of sale (cashier) |
-| Current task | 5.8a Kasbon repayment API (waiting for the tests) |
-| Last completed | 5.7 Cancel a sale (API and history button) |
+| Current task | 5.8b Kasbon screen (waiting for the build and browser tests) |
+| Last completed | 5.8a Kasbon repayment API (all tests passed; shift cash formula verified by hand) |
 | Status | In progress |
-| Next task | 5.8b Kasbon screen (customer debts, repayments); 5.9 Backup and restore test |
+| Next task | 5.9 Backup and restore test; then Phase 5 wrap-up |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
-Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables, cashier shifts (open and close with counted cash), customers (table, API, page), sales and receivable tables, cashier product search.
+Accounts, permissions, audit log, app layout, user list, categories, products (units, price tiers, barcodes), append-only stock movements, stock API, stock page with movement history (owner), low-stock page, rename a unit, stock count (opname), suppliers (table, API, page), purchases and receiving (cash purchases, per-line sack size, moving average cost), credit purchases and supplier payables, cashier shifts (open and close with counted cash), customers (table, API, page), sales and receivable tables, cashier product search, checkout, receipts, sales history, cancel a sale (owner), kasbon repayment API, kasbon screen (Kasbon page).
 
 ## Tests completed
 - `node -v` and `npm -v` run successfully.
@@ -112,3 +112,4 @@ No discounts in the first trial; receipt on screen plus the browser print button
 
 ## How to continue
 Send `CONTINUE WARUNGOS PROJECT` with this file and any relevant source files.
+- Kasbon repayment API: cash, QRIS and transfer repayments, overpayment/3-decimals/zero/future date refused, a repaid kasbon blocks cancelling its sale (409), cancelled sales left out of the list, due date change (owner), audit rows receivable.pay and receivable.update. Closing the kasir shift gave expected 183000.00, which was verified by hand from the data: 100000 opening + 103500 cash payments (all statuses) + 10000 cash repayment - 30500 refunds recorded in that shift. The formula in shifts.ts is correct; an earlier prediction forgot the 3500 refund of TR-000015.
