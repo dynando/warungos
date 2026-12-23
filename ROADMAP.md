@@ -49,8 +49,8 @@ Legend: [x] done, [ ] not started
 **Milestone: store trial** (check real scanner and printer)
 
 ## Phase 6: Financial management
-- [ ] Receivables: due dates, partial payments, history
-- [ ] Payables: payments and history
+- [x] Receivables: due dates, partial payments, history (done in 5.8)
+- [x] Payables: payments and history (done in Phase 4)
 - [ ] Expenses and cash management
 - [ ] Sales returns
 

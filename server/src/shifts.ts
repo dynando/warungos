@@ -98,6 +98,7 @@ export default async function shiftRoutes(app: FastifyInstance) {
           if (!open) throw new ShiftError(404, 'Tidak ada shift yang terbuka')
           // Expected cash = starting cash + cash received in this shift (cash paid for the sales of this shift,
           // even if cancelled later, plus cash kasbon repayments) - cash refunds paid out of this shift
+          // - cash expenses paid out of this shift + cash that cancelled expenses put back into this shift
           const cashResult = await tx.execute(sql`select (
             coalesce((select sum(sp.amount) from sale_payments sp
                       join sales s on s.id = sp.sale_id
@@ -106,6 +107,11 @@ export default async function shiftRoutes(app: FastifyInstance) {
                         where rp.shift_id = ${open.id} and rp.method = 'cash'), 0)
             - coalesce((select sum(rf.amount) from sale_refunds rf
                         where rf.shift_id = ${open.id} and rf.method = 'cash'), 0)
+            - coalesce((select sum(ex.amount) from expenses ex
+                        where ex.shift_id = ${open.id} and ex.method = 'cash'), 0)
+            + coalesce((select sum(ex.amount) from expense_voids ev
+                        join expenses ex on ex.id = ev.expense_id
+                        where ev.shift_id = ${open.id}), 0)
           )::text as cash_in`)
           const cashIn = (cashResult.rows[0] as { cash_in: string }).cash_in
           const [{ expected }] = (

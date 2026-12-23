@@ -15,6 +15,7 @@ import Customers from './pages/Customers'
 import Cashier from './pages/Cashier'
 import History from './pages/History'
 import Receivables from './pages/Receivables'
+import Expenses from './pages/Expenses'
 
 function App() {
   const [user, setUser] = useState<User | null>(null)
@@ -83,6 +84,9 @@ function App() {
             )}
             {user.permissions.includes('pos.use') && (
               <Route path="/piutang" element={<Receivables canEditDue={user.permissions.includes('products.manage')} />} />
+            )}
+            {user.permissions.includes('pos.use') && (
+              <Route path="/pengeluaran" element={<Expenses isOwner={user.permissions.includes('expenses.manage')} />} />
             )}
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>

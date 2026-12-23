@@ -1,5 +1,26 @@
 # WarungOS: Changelog
 
+## 2026-12-23: Pengeluaran menu item
+- Added Pengeluaran to the side menu (for everyone who can use the cashier).
+
+## 2026-12-23: Expenses page
+- Added the Pengeluaran page (/pengeluaran): record an expense, list per day with totals, owner cancels with a reason, owner manages categories. A cashier only sees and records cash expenses of their own.
+
+## 2026-12-23: Shift expected cash with expenses
+- Closing a shift now also subtracts the cash expenses recorded in that shift and adds the cash returned by expenses cancelled in that shift.
+
+## 2026-12-23: Expenses API
+- Added expense categories (list, create, rename or deactivate) and expenses (record, list per day, cancel with a reason). The owner can use any payment method; a cashier can only record cash from their own open shift. Cancelling returns cash to the expense's own shift if still open, otherwise to the cancelling owner's open shift. Every change is written to the audit log.
+
+## 2026-12-21: Expense tables
+- Added expense_categories (with 6 starting categories), expenses and expense_voids (both append-only, protected by triggers) and the permission expenses.manage (owner only).
+
+## 2026-12-21: Test data cleanup script
+- Added scripts/cleanup-test-data.ps1 and .sql: backup and restore test first, then (as the postgres admin, in one transaction with checks) empties all sales, shift, kasbon, purchase, payable, stock movement, audit and session data plus test customers and suppliers, resets the number sequences, and sets product stock and average cost to 0. Users, roles, categories, price tiers, products, units, prices and barcodes are kept.
+
+## 2026-12-21: Store name and store trial checklist
+- Receipts now print the store name Warung Uye. Added STORE_TRIAL_CHECKLIST.md (before the first real day, cleanup plan, first day, rules during the trial, known gaps).
+
 ## 2026-12-21: Local backup, restore test and daily schedule
 - Added scripts/backup-setup.ps1 (stores the database password in the Windows user's pgpass.conf, once), scripts/backup.ps1 (pg_dump custom format into D:\warungos-backups, verified with pg_restore --list, keeps the newest 14), scripts/restore-test.ps1 (restores the newest backup into a temporary database and compares row counts, money totals, sequences and triggers with the real database) and scripts/schedule-backup.ps1 (daily Windows Task Scheduler task at 22:00).
 

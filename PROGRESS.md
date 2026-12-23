@@ -4,14 +4,14 @@
 
 | Item | Status |
 |---|---|
-| Current phase | Phase 5: Point of sale (cashier) |
-| Current task | Phase 5 wrap-up (store trial checklist) |
-| Last completed | 5.9 Local backup, restore test and daily schedule (all tests passed) |
+| Current phase | Phase 5 finished (waiting for real data entry); Phase 6: Financial management is next |
+| Current task | 6.1e Menu item Pengeluaran (waiting for the build and a look at the menu) |
+| Last completed | 6.1d Expenses page (build and browser steps passed) |
 | Status | In progress |
-| Next task | Store trial checklist and test data cleanup plan; then Phase 6 (finance) |
+| Next task | 6.2 Sales returns. Enter real stock with a stock count in the meantime. When the cleanup script is run again, add the three expense tables to its TRUNCATE list |
 
 ## Files created
-PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md
+PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md, STORE_TRIAL_CHECKLIST.md
 App folders: `web/` (React), `server/` (Fastify).
 
 ## Features implemented
@@ -115,3 +115,8 @@ Send `CONTINUE WARUNGOS PROJECT` with this file and any relevant source files.
 - Kasbon repayment API: cash, QRIS and transfer repayments, overpayment/3-decimals/zero/future date refused, a repaid kasbon blocks cancelling its sale (409), cancelled sales left out of the list, due date change (owner), audit rows receivable.pay and receivable.update. Closing the kasir shift gave expected 183000.00, which was verified by hand from the data: 100000 opening + 103500 cash payments (all statuses) + 10000 cash repayment - 30500 refunds recorded in that shift. The formula in shifts.ts is correct; an earlier prediction forgot the 3500 refund of TR-000015.
 - Kasbon screen: build passed and the browser steps matched the expected results (kasir list, payments, overpayment refused, owner due date).
 - Backup: backup-setup.ps1 stored the password in pgpass.conf and the connection test passed. backup.ps1 created a 0.11 MB dump (28 tables with data) and the file was readable by pg_restore. restore-test.ps1 restored it into a temporary database and all 33 checks matched the real database (27 tables, row counts, 23 migrations, sales total 1609500.00, payments total 1301500.00, sequences purchase_number_seq=8 and sale_number_seq=18, 21 protective triggers); the temporary database was dropped. schedule-backup.ps1 created the daily 22:00 task; a manual run gave LastTaskResult 0 and a second dump plus a log line.
+- Store name: build passed; receipts show Warung Uye.
+- Test data cleanup: backup warungos_2026-12-21_125341.dump made and restore-tested (33 of 33 checks the same), then the cleanup ran in one transaction: sales 0, purchases 0, customers 0, suppliers 0, products 5, users 2, total stock 0.000. The sequences were reset, so the next sale is TR-000001. Not yet checked in the browser: login again, Stok all 0, Riwayat and Kasbon empty.
+- Expense tables: migration 0023 (tables) and 0024 (triggers and 6 starting categories) applied; seed gave owner 8 and cashier 2 permissions; typecheck passed; SQL tests E1-E15 passed (25 triggers; duplicate category, append-only update/delete, cash without shift, amount 0, bad method, blank description, double void, blank void reason, truncate of expense_voids all refused; nothing left behind). TRUNCATE of expenses alone is refused by PostgreSQL because expense_voids references it, so the expenses truncate trigger is only proven together with expense_voids.
+- Expenses API: 36 of 36 API tests passed (categories: cashier cannot create, duplicate refused, inactive hidden from cashier; expenses: cash needs the recorder's open shift, cashier non-cash refused, cash only with today's date, 3 decimals / zero / blank description / inactive category / future date refused; lists per user and for the owner with totals that skip cancelled rows; cancelling: cashier refused, short reason, unknown id, double cancel refused). TRUNCATE of expenses together with expense_voids is refused by the trigger. Database: 2 expenses (cash 5000 with shift, transfer 250000 without), audit expense.create 2, expense.void 1, expense_category.create 1, expense_category.update 1.
+- Shift expected cash with expenses: 18 of 18 API tests passed. Kasir shift 100000 - 5000 + 5000 - 12000 closed at expected 88000.00 (cashIn -12000.00, difference 0.00). Owner shift 50000 - 3000 + 12000 (the cash returned by cancelling the expense of the closed kasir shift) closed at expected 59000.00 (cashIn 9000.00). The closed kasir shift stayed at 88000.00. Database: both shifts closed with the expected figures, and the two expense voids point to the kasir shift and the owner shift.

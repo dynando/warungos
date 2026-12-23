@@ -510,3 +510,60 @@ export const saleRefunds = pgTable(
     check('sale_refunds_cash_needs_shift', sql`${t.method} <> 'cash' or ${t.shiftId} is not null`),
   ],
 )
+
+export const expenseCategories = pgTable(
+  'expense_categories',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    name: text('name').notNull(),
+    isActive: boolean('is_active').notNull().default(true),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    uniqueIndex('expense_categories_name_unique').on(sql`lower(${t.name})`),
+    check('expense_categories_name_not_blank', sql`length(trim(${t.name})) > 0`),
+  ],
+)
+
+export const expenses = pgTable(
+  'expenses',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    // The day the money was spent. Cash expenses always use the day they are recorded
+    expenseDate: date('expense_date', { mode: 'string' }).notNull(),
+    categoryId: uuid('category_id').notNull().references(() => expenseCategories.id),
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    method: text('method').notNull(),
+    // The shift the cash left from; required for cash
+    shiftId: uuid('shift_id').references(() => cashShifts.id),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    description: text('description').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('expenses_date_idx').on(t.expenseDate),
+    index('expenses_shift_idx').on(t.shiftId),
+    check('expenses_amount_positive', sql`${t.amount} > 0`),
+    check('expenses_method_valid', sql`${t.method} in ('cash', 'transfer', 'qris')`),
+    check('expenses_cash_needs_shift', sql`${t.method} <> 'cash' or ${t.shiftId} is not null`),
+    check('expenses_description_not_blank', sql`length(trim(${t.description})) > 0`),
+  ],
+)
+
+// A cancelled expense. The expense row itself never changes: its status is "cancelled" when a row here exists
+export const expenseVoids = pgTable(
+  'expense_voids',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    expenseId: uuid('expense_id').notNull().unique().references(() => expenses.id),
+    reason: text('reason').notNull(),
+    // The shift the cash came back to; required when the expense was paid in cash
+    shiftId: uuid('shift_id').references(() => cashShifts.id),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('expense_voids_shift_idx').on(t.shiftId),
+    check('expense_voids_reason_not_blank', sql`length(trim(${t.reason})) > 0`),
+  ],
+)

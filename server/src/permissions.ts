@@ -6,6 +6,7 @@ export const PERMISSIONS = [
   'reports.view',
   'users.manage',
   'sales.cancel',
+  'expenses.manage',
 ] as const
   
   export type Permission = (typeof PERMISSIONS)[number]

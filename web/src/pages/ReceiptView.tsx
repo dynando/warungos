@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
-// Change this to the real store name (and add an address or phone line if you like)
-const STORE_NAME = 'WarungOS'
+// The store name printed at the top of every receipt
+const STORE_NAME = 'Warung Uye'
 
 type Sale = {
   id: string
