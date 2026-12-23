@@ -176,6 +176,20 @@
       "when": 1797992727787,
       "tag": "0024_expenses_protect",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797996680282,
+      "tag": "0025_flat_warbird",
+      "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1797996697880,
+      "tag": "0026_returns_protect",
+      "breakpoints": true
     }
   ]
 }

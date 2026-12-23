@@ -1,5 +1,8 @@
 # WarungOS: Changelog
 
+## 2026-12-23: Return tables
+- Added sale_returns and sale_return_items (both append-only, protected by triggers) and a return_id column on sale_refunds, ready for partial returns of a sale.
+
 ## 2026-12-23: Pengeluaran menu item
 - Added Pengeluaran to the side menu (for everyone who can use the cashier).
 

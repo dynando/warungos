@@ -500,14 +500,55 @@ export const saleRefunds = pgTable(
     // The shift the cash left from; required for cash
     shiftId: uuid('shift_id').references(() => cashShifts.id),
     userId: uuid('user_id').notNull().references(() => users.id),
+    // Set when the refund belongs to a partial return; empty for the refunds of a cancelled sale
+    returnId: uuid('return_id').references(() => saleReturns.id),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (t) => [
     index('sale_refunds_sale_idx').on(t.saleId),
     index('sale_refunds_shift_idx').on(t.shiftId),
+    index('sale_refunds_return_idx').on(t.returnId),
     check('sale_refunds_amount_positive', sql`${t.amount} > 0`),
     check('sale_refunds_method_valid', sql`${t.method} in ('cash', 'qris')`),
     check('sale_refunds_cash_needs_shift', sql`${t.method} <> 'cash' or ${t.shiftId} is not null`),
+  ],
+)
+
+export const saleReturns = pgTable(
+  'sale_returns',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    saleId: uuid('sale_id').notNull().references(() => sales.id),
+    reason: text('reason').notNull(),
+    userId: uuid('user_id').notNull().references(() => users.id),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index('sale_returns_sale_idx').on(t.saleId),
+    check('sale_returns_reason_not_blank', sql`length(trim(${t.reason})) > 0`),
+  ],
+)
+
+export const saleReturnItems = pgTable(
+  'sale_return_items',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    returnId: uuid('return_id').notNull().references(() => saleReturns.id),
+    saleItemId: uuid('sale_item_id').notNull().references(() => saleItems.id),
+    // Quantity in the unit of the sale line, and the same in base units
+    qty: numeric('qty', { precision: 14, scale: 3 }).notNull(),
+    baseQty: numeric('base_qty', { precision: 14, scale: 3 }).notNull(),
+    // Money given back for this line (the price paid at the time of the sale)
+    amount: numeric('amount', { precision: 14, scale: 2 }).notNull(),
+    // restock = goes back on the shelf and into the stock; damaged = does not come back into the stock
+    disposition: text('disposition').notNull(),
+  },
+  (t) => [
+    index('sale_return_items_return_idx').on(t.returnId),
+    index('sale_return_items_sale_item_idx').on(t.saleItemId),
+    check('sale_return_items_qty_positive', sql`${t.qty} > 0 and ${t.baseQty} > 0`),
+    check('sale_return_items_amount_nonneg', sql`${t.amount} >= 0`),
+    check('sale_return_items_disposition_valid', sql`${t.disposition} in ('restock', 'damaged')`),
   ],
 )
 

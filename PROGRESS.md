@@ -5,10 +5,10 @@
 | Item | Status |
 |---|---|
 | Current phase | Phase 5 finished (waiting for real data entry); Phase 6: Financial management is next |
-| Current task | 6.1e Menu item Pengeluaran (waiting for the build and a look at the menu) |
-| Last completed | 6.1d Expenses page (build and browser steps passed) |
+| Current task | 6.2a Return tables (waiting for the migrations and the tests) |
+| Last completed | 6.1 Expenses (tables, API, shift cash, page and menu) |
 | Status | In progress |
-| Next task | 6.2 Sales returns. Enter real stock with a stock count in the meantime. When the cleanup script is run again, add the three expense tables to its TRUNCATE list |
+| Next task | 6.2b Returns API (and the cancel API refuses a sale that has returns); 6.2c Returns screen in Riwayat. Enter real stock with a stock count in the meantime. When the cleanup script is run again, add the three expense tables and sale_returns and sale_return_items to its TRUNCATE list |
 
 ## Files created
 PROJECT_OVERVIEW.md, ROADMAP.md, PROGRESS.md, TECHNICAL_DECISIONS.md, CHANGELOG.md, DATABASE_DESIGN.md, OFFLINE_SYNC_DESIGN.md, STORE_TRIAL_CHECKLIST.md
